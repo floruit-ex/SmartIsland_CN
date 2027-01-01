@@ -227,6 +227,8 @@ private fun Stage(state: TorchCardState, beamColor: Color, modifier: Modifier) {
 /** Dragging along the beam sets the brightness while the torch is steadily on and the phone has steps. */
 @Composable
 private fun BeamZone(state: TorchCardState, beamColor: Color, modifier: Modifier) {
+    val powerDesc = stringResource(R.string.cd_flashlight)
+    val brightnessDesc = stringResource(R.string.cd_brightness)
     val palette = LocalIslandPalette.current
     val canAdjust by rememberUpdatedState(state.canAdjust)
     val maxLevel by rememberUpdatedState(state.maxLevel)
@@ -370,7 +372,6 @@ private fun BeamZone(state: TorchCardState, beamColor: Color, modifier: Modifier
 
 @Composable
 private fun MainControls(state: TorchCardState, beamColor: Color) {
-    val powerDesc = stringResource(R.string.cd_flashlight)
     val palette = LocalIslandPalette.current
     Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -461,7 +462,6 @@ private fun strobeNote(state: TorchCardState): String {
 private fun StrobeSlider(hz: Int, beamColor: Color) {
     val palette = LocalIslandPalette.current
     val strobeFreq = stringResource(R.string.label_strobe_frequency_hz)
-    val brightnessDesc = stringResource(R.string.cd_brightness)
     val currentHz by rememberUpdatedState(hz)
     BoxWithConstraints(
         Modifier

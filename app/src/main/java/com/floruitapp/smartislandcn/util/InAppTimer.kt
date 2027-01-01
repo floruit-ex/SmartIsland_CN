@@ -208,11 +208,11 @@ object InAppTimer {
         val card = IslandNotification(
             key = KEY,
             packageName = app.packageName,
-            appName = context.getString(R.string.demo_timer_title),
+            appName = app.getString(R.string.demo_timer_title),
             title = FallbackTitles.TIMER,
             text = when {
-                s.finished -> context.getString(R.string.demo_timer_done_text)
-                s.running -> context.getString(R.string.demo_stopwatch_text)
+                s.finished -> app.getString(R.string.demo_timer_done_text)
+                s.running -> app.getString(R.string.demo_stopwatch_text)
                 else -> "Paused"
             },
             // A running timer counts down to its end; a paused or finished one does not move

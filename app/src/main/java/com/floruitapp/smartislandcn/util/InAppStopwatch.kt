@@ -97,9 +97,9 @@ object InAppStopwatch {
         val card = IslandNotification(
             key = KEY,
             packageName = app.packageName,
-            appName = context.getString(R.string.demo_stopwatch_title),
+            appName = app.getString(R.string.demo_stopwatch_title),
             title = FallbackTitles.STOPWATCH,
-            text = if (s.laps > 0) context.getString(R.string.label_lap_n, s.laps) else context.getString(R.string.demo_stopwatch_text),
+            text = if (s.laps > 0) app.getString(R.string.label_lap_n, s.laps) else app.getString(R.string.demo_stopwatch_text),
             timeMillis = now - elapsed,
             actionIntents = actions,
             // A tap on the card does nothing; without this it would open this app

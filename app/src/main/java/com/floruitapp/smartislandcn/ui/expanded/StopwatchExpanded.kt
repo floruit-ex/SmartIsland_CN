@@ -209,7 +209,7 @@ private fun miuiStopwatchSubtitle(isPaused: Boolean, lapCount: Int, notification
     } else if (notifText.isNotBlank() && !notifText.equals("Stopwatch", ignoreCase = true)
         && !notifText.contains("00:")) {
         notifText
-    } else if (notifTitle.isNotBlank() && !notifTitle.equals(stringResource(R.string.demo_stopwatch_title), ignoreCase = true)
+    } else if (notifTitle.isNotBlank() && !notifTitle.equals("Stopwatch", ignoreCase = true)
         && !notifTitle.contains("00:")) {
         notifTitle
     } else {
@@ -334,10 +334,10 @@ private fun StopwatchExpandedCurrent(
     val notifTitle = notification?.title.orEmpty()
     val subtitle = if (isPaused) {
         "Paused"
-    } else if (notifText.isNotBlank() && !notifText.equals(stringResource(R.string.demo_stopwatch_title), ignoreCase = true)
+    } else if (notifText.isNotBlank() && !notifText.equals("Stopwatch", ignoreCase = true)
         && !notifText.contains("00:")) {
         notifText
-    } else if (notifTitle.isNotBlank() && !notifTitle.equals(stringResource(R.string.demo_stopwatch_title), ignoreCase = true)
+    } else if (notifTitle.isNotBlank() && !notifTitle.equals("Stopwatch", ignoreCase = true)
         && !notifTitle.contains("00:")) {
         notifTitle
     } else {
