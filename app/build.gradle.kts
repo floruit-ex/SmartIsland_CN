@@ -36,11 +36,11 @@ val hasReleaseSigning = signingStoreFile.isPresent &&
     signingKeyPassword.isPresent
 
 android {
-    namespace = "com.agupta07505.smartisland"
+    namespace = "com.floruitapp.smartislandcn"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.agupta07505.smartisland"
+        applicationId = "com.floruitapp.smartislandcn"
         minSdk = 26
         targetSdk = 36
         versionCode = 12

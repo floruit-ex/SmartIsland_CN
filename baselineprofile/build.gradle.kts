@@ -12,7 +12,7 @@ plugins {
 }
 
 android {
-    namespace = "com.agupta07505.smartisland.baselineprofile"
+    namespace = "com.floruitapp.smartislandcn.baselineprofile"
     compileSdk = 36
 
     defaultConfig {

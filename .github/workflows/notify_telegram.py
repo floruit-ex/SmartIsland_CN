@@ -37,7 +37,7 @@ def main():
     sha = git("%H")
     sha_short = git("%h")
 
-    repo = os.environ.get("GITHUB_REPOSITORY", "agupta07505/SmartIsland")
+    repo = os.environ.get("GITHUB_REPOSITORY", "floruit-ex/SmartIsland_CN")
 
     text = (
         f"A new [commit](https://github.com/{repo}/commit/{sha}) "
