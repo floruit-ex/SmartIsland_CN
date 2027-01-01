@@ -215,9 +215,8 @@ private fun Stage(state: TorchCardState, beamColor: Color, modifier: Modifier) {
                 .offset(y = POWER_OVERLAP)
                 .size(POWER_SIZE)
                 // Answers the touch itself (a press scale) instead of only after the finger lifts and the colour fades
-                .bounceClick { TorchController.powerTap() }
                 .semantics {
-                    contentDescription = stringResource(R.string.cd_flashlight)
+                    contentDescription = powerDesc
                     role = Role.Button
                     onClick { TorchController.powerTap(); true }
                 }
@@ -292,7 +291,7 @@ private fun BeamZone(state: TorchCardState, beamColor: Color, modifier: Modifier
                 }
             }
             .semantics {
-                contentDescription = stringResource(R.string.cd_brightness)
+                contentDescription = brightnessDesc
                 if (canAdjust) {
                     progressBarRangeInfo = ProgressBarRangeInfo(level.toFloat(), 1f..maxLevel.toFloat(), maxLevel - 1)
                     setProgress { value ->
@@ -371,6 +370,7 @@ private fun BeamZone(state: TorchCardState, beamColor: Color, modifier: Modifier
 
 @Composable
 private fun MainControls(state: TorchCardState, beamColor: Color) {
+    val powerDesc = stringResource(R.string.cd_flashlight)
     val palette = LocalIslandPalette.current
     Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -461,6 +461,7 @@ private fun strobeNote(state: TorchCardState): String {
 private fun StrobeSlider(hz: Int, beamColor: Color) {
     val palette = LocalIslandPalette.current
     val strobeFreq = stringResource(R.string.label_strobe_frequency_hz)
+    val brightnessDesc = stringResource(R.string.cd_brightness)
     val currentHz by rememberUpdatedState(hz)
     BoxWithConstraints(
         Modifier

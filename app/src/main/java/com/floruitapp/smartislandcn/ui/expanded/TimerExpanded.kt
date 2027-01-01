@@ -228,7 +228,7 @@ private fun MiuiTimerButtons(
 
             if (currentNotification == null || action == null || pendingIntent == null) {
                 AppLogRecorder.w("TimerExpanded", "no Clock pause/resume action available")
-                Toast.makeText(context, stringResource(R.string.toast_clock_action_unavailable), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.toast_clock_action_unavailable), Toast.LENGTH_SHORT).show()
             } else {
                 triggerAction(context, currentNotification.packageName, pendingIntent, action.title,
                     currentNotification.contentIntent)
@@ -514,10 +514,10 @@ private fun timerSubtitleFor(showTimeUp: Boolean, isPaused: Boolean, notificatio
     } else {
         val notifTitle = notification?.title.orEmpty()
         val notifText = notification?.text.orEmpty()
-        if (notifTitle.isNotBlank() && !notifTitle.equals(stringResource(R.string.demo_timer_title), ignoreCase = true)
+        if (notifTitle.isNotBlank() && !notifTitle.equals("Timer", ignoreCase = true)
             && !notifTitle.matches(ClockOnlyRegex)) {
             notifTitle
-        } else if (notifText.isNotBlank() && !notifText.equals(stringResource(R.string.demo_timer_title), ignoreCase = true)
+        } else if (notifText.isNotBlank() && !notifText.equals("Timer", ignoreCase = true)
             && !notifText.matches(ClockOnlyRegex)) {
             notifText
         } else {

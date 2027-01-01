@@ -165,8 +165,9 @@ fun OverlayIsland(
     )
 
     val isContentRedacted = isLocked && settings.lockScreenPrivacy == "AppIconOnly"
-    val processedNotifications = remember(notifications, isContentRedacted) {
-        if (isContentRedacted) redactContents(notifications) else notifications
+    val hiddenText = stringResource(R.string.label_contents_hidden)
+    val processedNotifications = remember(notifications, isContentRedacted, hiddenText) {
+        if (isContentRedacted) redactContents(notifications, hiddenText) else notifications
     }
     val launcherApps by rememberLauncherApps(settings)
 
@@ -515,12 +516,12 @@ private fun morphPillPath(r: CutoutRect, top: Float, d: Float): Path = Path().ap
 }
 
 /** Lock screen privacy "app icon only": a notification card keeps its app name and loses its contents. */
-private fun redactContents(notifications: List<IslandNotification>): List<IslandNotification> =
+private fun redactContents(notifications: List<IslandNotification>, hiddenText: String): List<IslandNotification> =
     notifications.map { notif ->
         if (notif.mode == IslandMode.Notification) {
             notif.copy(
                 title = notif.appName,
-                text = stringResource(R.string.label_contents_hidden),
+                text = hiddenText,
                 actionIntents = emptyList(),
                 media = emptyList()
             )

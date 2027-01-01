@@ -69,14 +69,15 @@ fun LiveActivityExpanded(
         }
     }
 
-    val (etaText, progressRatio, statusTitle, subStatusText) = remember(notification) {
+    val activeText = stringResource(R.string.cd_active)
+    val (etaText, progressRatio, statusTitle, subStatusText) = remember(notification, activeText) {
         if (notification == null) {
-            Tuple4(stringResource(R.string.cd_active), 0.65f, "Live Tracking", "Tracking in real-time")
+            Tuple4(activeText, 0.65f, "Live Tracking", "Tracking in real-time")
         } else {
             val text = "${notification.title} ${notification.text}"
             val matcher = Pattern.compile("(\\d+)\\s*(?:mins?|minutes?|min|m)\\b", Pattern.CASE_INSENSITIVE)
                 .matcher(text)
-            val eta = if (matcher.find()) "${matcher.group(1)} min" else stringResource(R.string.cd_active)
+            val eta = if (matcher.find()) "${matcher.group(1)} min" else activeText
             val pct = if (notification.progressMax > 0) (notification.progress.toFloat() / notification.progressMax.toFloat()).coerceIn(0.15f, 0.95f) else 0.65f
             val title = if (notification.title.isNotBlank()) notification.title else notification.appName
             val sub = if (notification.text.isNotBlank()) notification.text else "Live activity update"

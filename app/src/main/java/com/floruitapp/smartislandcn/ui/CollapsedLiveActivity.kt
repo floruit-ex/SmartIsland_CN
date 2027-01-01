@@ -199,8 +199,9 @@ internal fun LiveActivityCollapsedRight(notification: IslandNotification?,
             Color(settings.liveActivityColor)
         }
     }
-    val etaText = remember(notification) {
-        if (notification == null) stringResource(R.string.cd_active) else PulseValueText.eta(notification.title, notification.text)
+    val activeText = stringResource(R.string.cd_active)
+    val etaText = remember(notification, activeText) {
+        if (notification == null) activeText else PulseValueText.eta(notification.title, notification.text)
     }
 
     FitSlotText(text = etaText, color = brandColor, fontWeight = FontWeight.Bold, compact = compactEta(etaText))

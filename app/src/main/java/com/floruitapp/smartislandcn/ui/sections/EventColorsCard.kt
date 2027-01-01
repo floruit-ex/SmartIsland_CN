@@ -118,7 +118,7 @@ internal class EventColorRow(val label: String, val icon: ImageVector, val event
 private val EVENT_ROWS_BY_GROUP: Map<String, List<EventColorRow>> = mapOf(
     "battery" to listOf(
         EventColorRow("Charging", Icons.Rounded.BatteryChargingFull, listOf(IslandEvent.PLUGGED_IN, IslandEvent.FULLY_CHARGED)),
-        EventColorRow(stringResource(R.string.label_unplugged), Icons.Rounded.PowerOff, listOf(IslandEvent.PLUGGED_OUT)),
+        EventColorRow("Unplugged", Icons.Rounded.PowerOff, listOf(IslandEvent.PLUGGED_OUT)),
         EventColorRow("Low battery", Icons.Rounded.BatteryAlert, listOf(IslandEvent.LOW_BATTERY)),
         EventColorRow("Battery saver", Icons.Rounded.BatterySaver, listOf(IslandEvent.BATTERY_SAVER))
     ),

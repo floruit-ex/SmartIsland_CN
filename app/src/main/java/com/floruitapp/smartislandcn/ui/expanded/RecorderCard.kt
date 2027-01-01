@@ -308,18 +308,19 @@ private fun RecorderSaveButton(
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center
     ) {
+        val stopLabel = stringResource(R.string.action_stop)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Icon(
-                imageVector = if (recorderSaveLabel(stopAction.title) == "Save") Icons.Rounded.Check else Icons.Rounded.Stop,
+                imageVector = if (recorderSaveLabel(stopAction.title, stopLabel) == "Save") Icons.Rounded.Check else Icons.Rounded.Stop,
                 contentDescription = stopAction.title,
                 tint = Color.White,
                 modifier = Modifier.size(16.dp)
             )
             Text(
-                text = recorderSaveLabel(stopAction.title),
+                text = recorderSaveLabel(stopAction.title, stopLabel),
                 color = Color.White,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
@@ -359,13 +360,13 @@ internal fun recorderButtons(notification: IslandNotification?, paused: Boolean)
     return RecorderButtons(toggle, save)
 }
 
-internal fun recorderSaveLabel(title: String): String {
+internal fun recorderSaveLabel(title: String, stopLabel: String): String {
     val t = title.trim()
     val lower = t.lowercase()
     return when {
-        t.isBlank() -> stringResource(R.string.action_stop)
+        t.isBlank() -> stopLabel
         lower.contains("save") -> "Save"
-        lower.contains("stop") -> stringResource(R.string.action_stop)
+        lower.contains("stop") -> stopLabel
         t.length > 12 -> t.take(12).trimEnd() + "…"
         else -> t
     }

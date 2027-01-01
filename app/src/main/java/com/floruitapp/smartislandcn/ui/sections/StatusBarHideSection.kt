@@ -64,15 +64,15 @@ internal fun shizukuReadiness(context: Context): ShizukuReadiness = when {
 }
 
 internal fun statusBarSystemIconLabel(icon: StatusBarSystemIcon): String = when (icon) {
-    StatusBarSystemIcon.Battery -> stringResource(R.string.cd_battery)
+    StatusBarSystemIcon.Battery -> "Battery"
     StatusBarSystemIcon.Wifi -> "Wi-Fi"
     StatusBarSystemIcon.MobileSignal -> "Mobile signal"
     StatusBarSystemIcon.MobileData -> "Mobile data type (4G, 5G)"
-    StatusBarSystemIcon.Bluetooth -> stringResource(R.string.cd_bluetooth)
+    StatusBarSystemIcon.Bluetooth -> "Bluetooth"
     StatusBarSystemIcon.Alarm -> "Alarm"
     StatusBarSystemIcon.Vpn -> "VPN"
     StatusBarSystemIcon.Airplane -> "Airplane mode"
-    StatusBarSystemIcon.Hotspot -> stringResource(R.string.cd_hotspot)
+    StatusBarSystemIcon.Hotspot -> "Hotspot"
     StatusBarSystemIcon.Location -> "Location"
     StatusBarSystemIcon.DoNotDisturb -> "Do not disturb"
     StatusBarSystemIcon.Cast -> "Cast"

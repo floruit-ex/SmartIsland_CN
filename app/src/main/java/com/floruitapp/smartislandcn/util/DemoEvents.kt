@@ -113,7 +113,7 @@ object DemoEvents {
     }
 
     private fun build(context: Context, event: IslandEvent): IslandNotification? {
-        val cards = DemoCards(keyFor(event), System.currentTimeMillis(), demoNoopIntent(context))
+        val cards = DemoCards(keyFor(event), System.currentTimeMillis(), demoNoopIntent(context), context)
         return cards.power(event)
             ?: cards.connectivity(event)
             ?: cards.deviceState(event)
@@ -123,7 +123,7 @@ object DemoEvents {
     }
 }
 
-private class DemoCards(private val key: String, private val now: Long, private val pi: PendingIntent) {
+private class DemoCards(private val key: String, private val now: Long, private val pi: PendingIntent, private val context: Context) {
     private fun button(title: String) = IslandNotificationAction(title = title, pendingIntent = pi)
     private fun battery(category: String, title: String, text: String) = IslandNotification(
         key = key, packageName = "com.android.systemui", appName = "System",

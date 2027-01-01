@@ -206,7 +206,7 @@ private fun miuiStopwatchSubtitle(isPaused: Boolean, lapCount: Int, notification
         "Paused"
     } else if (lapCount > 1) {
         "Lap $lapCount"
-    } else if (notifText.isNotBlank() && !notifText.equals(stringResource(R.string.demo_stopwatch_title), ignoreCase = true)
+    } else if (notifText.isNotBlank() && !notifText.equals("Stopwatch", ignoreCase = true)
         && !notifText.contains("00:")) {
         notifText
     } else if (notifTitle.isNotBlank() && !notifTitle.equals(stringResource(R.string.demo_stopwatch_title), ignoreCase = true)

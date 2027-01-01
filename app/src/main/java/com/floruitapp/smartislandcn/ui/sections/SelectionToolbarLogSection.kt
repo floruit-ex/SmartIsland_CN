@@ -101,7 +101,7 @@ fun SelectionToolbarLogSection() {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(onClick = {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    clipboard?.setPrimaryClip(ClipData.newPlainText(stringResource(R.string.label_selection_log_title), SelectionToolbarLog.asText()))
+                    clipboard?.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.label_selection_log_title), SelectionToolbarLog.asText()))
                     context.showToast("Log copied")
                 }) { Text(stringResource(R.string.action_copy)) }
                 OutlinedButton(onClick = {
