@@ -20,13 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
-import com.agupta07505.smartisland.ui.glass.Card
+import androidx.compose.material3.Card
 import kotlinx.coroutines.launch
 
 @Composable
@@ -45,7 +43,7 @@ fun FaceIdSettingsSection(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = stringResource(R.string.label_lock_screen_animation_style),
+                text = "Lock screen animation style",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
@@ -60,7 +58,7 @@ fun FaceIdSettingsSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.label_fingerprint_animation),
+                    text = "Fingerprint animation",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -70,7 +68,8 @@ fun FaceIdSettingsSection(
                 )
             }
             Text(
-                text = stringResource(R.string.desc_fingerprint_animation),
+                text = "Plays the fingerprint scan when the phone or an app lock prompt is unlocked with a finger. " +
+                    "Off: a fingerprint unlock ends the face scan without it.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -81,7 +80,7 @@ fun FaceIdSettingsSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.label_app_face_id),
+                    text = "App Face ID",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -98,7 +97,7 @@ fun FaceIdSettingsSection(
             )
             if (settings.appFaceIdEnabled) {
                 Text(
-                    text = stringResource(R.string.label_app_animation_style),
+                    text = "App animation style",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )

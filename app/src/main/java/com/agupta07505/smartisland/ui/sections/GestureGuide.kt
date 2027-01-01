@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,11 +34,7 @@ import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
-import androidx.compose.ui.res.stringResource
-import com.agupta07505.smartisland.R
-import com.agupta07505.smartisland.ui.glass.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,22 +43,24 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.SwipeAction
-
-// What each gesture does right now.
+import com.agupta07505.smartisland.ui.SettingsCard
+import com.agupta07505.smartisland.ui.components.CollapsibleCard
+import androidx.compose.material3.Card
 
 private data class GestureLine(val icon: ImageVector, val gesture: String, val result: String)
 
@@ -71,7 +68,7 @@ private data class GestureGroup(val title: String, val note: String?, val lines:
 
 @Composable
 private fun actionText(id: String, default: SwipeAction, enabled: Boolean): String =
-    if (!enabled) stringResource(R.string.gesture_001) else getSwipeActionTitle(SwipeAction.fromId(id, default))
+    if (!enabled) "Off (switched off above)" else getSwipeActionTitle(SwipeAction.fromId(id, default))
 
 @Composable
 private fun gestureGroups(settings: SmartIslandSettings): List<GestureGroup> {
@@ -80,164 +77,202 @@ private fun gestureGroups(settings: SmartIslandSettings): List<GestureGroup> {
     val longPress = SwipeAction.fromId(settings.longPressAction, SwipeAction.TogglePill)
     val longPressTitle = getSwipeActionTitle(longPress)
     val longPressText = if (settings.enableAppShortcuts) {
-        stringResource(R.string.gesture_x01, longPressTitle)
+        "On an icon: a vibration and soft glow tell you it is ready; lift to open your quick-launch apps (see Quick-launch window below), or swipe left or right to animate the current event again. In the middle band: $longPressTitle. " +
+            "If the middle band is clear of the camera hole, press and hold anywhere on the pill to open the apps. In landscape, pressing and holding the pill always opens them."
     } else {
-        stringResource(R.string.gesture_x02, longPressTitle)
+        "$longPressTitle, anywhere on the pill."
     }
     return listOf(
         GestureGroup(
-            title = stringResource(R.string.gesture_004),
-            note = stringResource(R.string.gesture_005),
+            title = "Small pill",
+            note = "Three touch areas: the icon on the left, the empty middle area over the camera spot, and the icon or value on the right. Swipes follow your finger—pull back before letting go to cancel.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_006), stringResource(R.string.gesture_007)),
+                GestureLine(Icons.Rounded.TouchApp, "Tap an icon (left or right)", "Expands that event. On an auto-hidden pill, it brings the pill back."),
                 GestureLine(
-                    Icons.Rounded.TouchApp, stringResource(R.string.gesture_008),
-                    stringResource(R.string.gesture_009)
+                    Icons.Rounded.TouchApp, "Tap the middle area",
+                    "Portrait, with cards active: clears every card at once. " +
+                        "With only an idle widget or nothing active: brings back cards the idle timeout hid, if any. " +
+                        "Landscape: tapping anywhere on the pill expands it."
                 ),
-                GestureLine(Icons.Rounded.Swipe, stringResource(R.string.gesture_010), actionText(settings.pillSwipeLeftAction, SwipeAction.PreviousNotification, pill)),
-                GestureLine(Icons.Rounded.Swipe, stringResource(R.string.gesture_011), actionText(settings.pillSwipeRightAction, SwipeAction.NextNotification, pill)),
-                GestureLine(Icons.Rounded.ArrowUpward, stringResource(R.string.gesture_012), actionText(settings.pillSwipeUpAction, SwipeAction.DismissCurrent, pill)),
-                GestureLine(Icons.Rounded.ArrowDownward, stringResource(R.string.gesture_013), stringResource(R.string.gesture_014)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_015), longPressText),
+                GestureLine(Icons.Rounded.Swipe, "Swipe left",
+                    actionText(settings.pillSwipeLeftAction, SwipeAction.PreviousNotification, pill)),
+                GestureLine(Icons.Rounded.Swipe, "Swipe right",
+                    actionText(settings.pillSwipeRightAction, SwipeAction.NextNotification, pill)),
+                GestureLine(Icons.Rounded.ArrowUpward, "Swipe up",
+                    actionText(settings.pillSwipeUpAction, SwipeAction.DismissCurrent, pill)),
+                GestureLine(Icons.Rounded.TouchApp, "Press and hold", longPressText),
             )
         ),
         GestureGroup(
-            title = stringResource(R.string.gesture_016),
-            note = stringResource(R.string.gesture_x03),
+            title = "Camera hole",
+            note = "When the pill doesn't cover your camera hole, the hole gets its own touch spot. If the pill covers the hole, the middle area rules above apply. Notch mode covers it as well.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_018), stringResource(R.string.gesture_019)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_020), stringResource(R.string.gesture_x12, longPressTitle)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_021), stringResource(R.string.gesture_022, longPressTitle)),
+                GestureLine(Icons.Rounded.TouchApp, "Tap the camera hole", "Does nothing so accidental taps never open or close cards."),
+                GestureLine(Icons.Rounded.TouchApp, "Press and hold the camera hole", "Runs $longPressTitle (never opens quick-launch apps)."),
+                GestureLine(Icons.Rounded.TouchApp, "Tap or hold the middle (when covered)", "Tap puts cards away, hold runs $longPressTitle, and icons on either side expand."),
             )
         ),
         GestureGroup(
-            title = stringResource(R.string.gesture_023),
-            note = stringResource(R.string.gesture_024),
+            title = "Extra notification bubbles",
+            note = "Smaller bubbles beside the main pill that show other active events.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_025), stringResource(R.string.gesture_026)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_027), stringResource(R.string.gesture_028)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_029), stringResource(R.string.gesture_030)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_031), stringResource(R.string.gesture_032)),
+                GestureLine(Icons.Rounded.TouchApp, "Tap the second bubble", "Switches to that event and expands the island if closed."),
+                GestureLine(Icons.Rounded.TouchApp, "Tap the second bubble when a card has multiple alerts", "Shows three lines and opens the list of that app's other notifications. Tap again to close."),
+                GestureLine(Icons.Rounded.TouchApp, "Tap the third bubble", "Switches to that event and expands the island if closed."),
+                GestureLine(Icons.Rounded.TouchApp, "Landscape: pill beside an open card", "Tap swaps to the other saved card. Supports swipes and hold like the main pill."),
             )
         ),
         GestureGroup(
-            title = stringResource(R.string.gesture_033),
-            note = stringResource(R.string.gesture_x04),
+            title = "Idle circle",
+            note = "The small circle shown when nothing is active (mostly in landscape).",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_tap), stringResource(R.string.gesture_035)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_015), stringResource(R.string.gesture_x13, longPressTitle)),
+                GestureLine(Icons.Rounded.TouchApp, "Tap", "Brings back cards hidden by the idle timeout. In landscape with a card open, one tap puts all cards away."),
+                GestureLine(Icons.Rounded.TouchApp, "Press and hold", "Runs $longPressTitle (hides or shows the pill by default)."),
             )
         ),
         GestureGroup(
-            title = stringResource(R.string.gesture_037),
-            note = stringResource(R.string.gesture_038),
+            title = "Idle widgets (clock, weather, etc.)",
+            note = "Shown on the pill when no card is active.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_039), stringResource(R.string.gesture_040)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_008), stringResource(R.string.gesture_042)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_043), stringResource(R.string.gesture_044)),
-                GestureLine(Icons.Rounded.Swipe, stringResource(R.string.gesture_045), stringResource(R.string.gesture_046)),
+                GestureLine(Icons.Rounded.TouchApp, "Tap the icon or value", "Opens the small widget card. Tap again to close it."),
+                GestureLine(Icons.Rounded.TouchApp, "Tap the middle area", "Brings back hidden cards if any."),
+                GestureLine(Icons.Rounded.TouchApp, "Tap outside the widget card", "Closes it."),
+                GestureLine(Icons.Rounded.Swipe, "Swipe the widget pill", "Works even if pill swipes are turned off."),
             )
         ),
         GestureGroup(
-            title = stringResource(R.string.gesture_047),
-            note = stringResource(R.string.gesture_048),
+            title = "Hidden pill",
+            note = "After hiding with a long press or Auto-hide. Its spot stays tappable.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_049), stringResource(R.string.gesture_050)),
+                GestureLine(Icons.Rounded.TouchApp, "Tap its spot", "Brings back an auto-hidden pill, restores timed-out cards, or expands active cards."),
             )
         ),
         GestureGroup(
-            title = stringResource(R.string.gesture_051),
-            note = stringResource(R.string.gesture_052),
+            title = "Expanded card",
+            note = "Touch anywhere on the open card.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_053), stringResource(R.string.gesture_054)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_055), stringResource(R.string.gesture_x14, longPressTitle)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_057), stringResource(R.string.gesture_058)),
-                GestureLine(Icons.Rounded.ArrowUpward, stringResource(R.string.gesture_012), actionText(settings.swipeUpAction, SwipeAction.DismissCurrent, card) + stringResource(R.string.gesture_060)),
-                GestureLine(Icons.Rounded.DeleteSweep, stringResource(R.string.gesture_061), actionText(settings.swipeHoldUpAction, SwipeAction.DismissAll, card) + stringResource(R.string.gesture_062)),
-                GestureLine(Icons.Rounded.ArrowDownward, stringResource(R.string.gesture_013), stringResource(R.string.gesture_064)),
-                GestureLine(Icons.Rounded.Swipe, stringResource(R.string.gesture_010), actionText(settings.swipeLeftAction, SwipeAction.None, card)),
-                GestureLine(Icons.Rounded.Swipe, stringResource(R.string.gesture_011), actionText(settings.swipeRightAction, SwipeAction.None, card)),
-                GestureLine(Icons.Rounded.ArrowDownward, stringResource(R.string.gesture_067), stringResource(R.string.gesture_068)),
+                GestureLine(Icons.Rounded.TouchApp, "Tap the card", "Opens the app the card came from."),
+                GestureLine(Icons.Rounded.TouchApp, "Tap the middle of the top edge", "Closes the card and puts it away. Press and hold there runs $longPressTitle. Side icons switch cards."),
+                GestureLine(Icons.Rounded.TouchApp, "Tap outside the card", "Closes open pictures or lists first, then collapses back into the small pill."),
+                GestureLine(Icons.Rounded.ArrowUpward, "Swipe up",
+                    actionText(settings.swipeUpAction, SwipeAction.DismissCurrent,
+                    card) + ". Inside a multi-step card it goes back one step first."),
+                GestureLine(Icons.Rounded.DeleteSweep, "Hold, then swipe up",
+                    actionText(settings.swipeHoldUpAction, SwipeAction.DismissAll,
+                    card) + ". Hold briefly until you feel a vibration, then swipe."),
+                GestureLine(Icons.Rounded.ArrowDownward, "Swipe down", "Shows full text, photos, or stickers when available."),
+                GestureLine(Icons.Rounded.Swipe, "Swipe left",
+                    actionText(settings.swipeLeftAction, SwipeAction.None, card)),
+                GestureLine(Icons.Rounded.Swipe, "Swipe right",
+                    actionText(settings.swipeRightAction, SwipeAction.None, card)),
+                GestureLine(Icons.Rounded.ArrowDownward, "Pull the bottom handle", "Pull down the handle at the bottom edge to open the app in a floating window."),
             )
         ),
         GestureGroup(
-            title = stringResource(R.string.gesture_069),
-            note = stringResource(R.string.gesture_x06),
+            title = "Reading long messages & viewing images",
+            note = "Swipe down steps through full text, preview, thumbnails, and full-size photos. Normal card swipes pause while viewing steps.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_071), stringResource(R.string.gesture_072)),
-                GestureLine(Icons.Rounded.ArrowDownward, stringResource(R.string.gesture_013), stringResource(R.string.gesture_074)),
-                GestureLine(Icons.Rounded.ArrowUpward, stringResource(R.string.gesture_012), stringResource(R.string.gesture_076)),
-                GestureLine(Icons.Rounded.Swipe, stringResource(R.string.gesture_077), stringResource(R.string.gesture_078)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_079), stringResource(R.string.gesture_080)),
-                GestureLine(Icons.Rounded.ArrowUpward, stringResource(R.string.gesture_081), stringResource(R.string.gesture_082)),
+                GestureLine(Icons.Rounded.TouchApp, "Tap the arrow", "Opens the next step or views a thumbnail at full size."),
+                GestureLine(Icons.Rounded.ArrowDownward, "Swipe down", "Moves one step deeper into the message or photo."),
+                GestureLine(Icons.Rounded.ArrowUpward, "Swipe up", "Goes back one step without dismissing the notification."),
+                GestureLine(Icons.Rounded.Swipe, "Swipe left or right", "Ignored here so scrolling doesn't trigger accidental actions."),
+                GestureLine(Icons.Rounded.TouchApp, "Tap a photo", "Opens the photo at full size without launching the app."),
+                GestureLine(Icons.Rounded.ArrowUpward, "Scroll long text", "Scrolls the message normally without triggering swipes."),
             )
         ),
         GestureGroup(
-            title = stringResource(R.string.gesture_083),
-            note = stringResource(R.string.gesture_084),
+            title = "Multiple cards from the same app",
+            note = "Opened by tapping the second bubble when an app has several alerts.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_085), stringResource(R.string.gesture_086)),
-                GestureLine(Icons.Rounded.Swipe, stringResource(R.string.gesture_087), stringResource(R.string.gesture_088)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_089), stringResource(R.string.gesture_090)),
+                GestureLine(Icons.Rounded.TouchApp, "Tap a row", "Switches to that notification card."),
+                GestureLine(Icons.Rounded.Swipe, "Drag on the list", "Scrolls through the notifications."),
+                GestureLine(Icons.Rounded.TouchApp, "Tap the second bubble again or outside", "Closes the list."),
             )
         ),
         GestureGroup(
-            title = stringResource(R.string.gesture_091),
-            note = stringResource(R.string.gesture_092),
+            title = "Quick-launch window",
+            note = "Opened by the long press above (App Shortcuts must be on). With no cards on the island, any drag in it belongs to the window.",
             lines = listOf(
-                GestureLine(Icons.Rounded.ArrowUpward, stringResource(R.string.gesture_093), stringResource(R.string.gesture_094)),
-                GestureLine(Icons.Rounded.Swipe, stringResource(R.string.gesture_077), stringResource(R.string.gesture_096)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_097), stringResource(R.string.gesture_098)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_099), stringResource(R.string.gesture_100)),
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_101), stringResource(R.string.gesture_102)),
+                GestureLine(Icons.Rounded.ArrowUpward, "Swipe up or down", "Switches between your apps and the Utilities page, and loops."),
+                GestureLine(Icons.Rounded.Swipe, "Swipe left or right", "Switches between Apps and Recents (when Recents is on)."),
+                GestureLine(Icons.Rounded.TouchApp, "Tap an app", "Opens it full screen."),
+                GestureLine(Icons.Rounded.TouchApp, "Long press an app", "App info, Floating window or Split screen. Keep dragging to move it or drop it on another app to make a folder."),
+                GestureLine(Icons.Rounded.TouchApp, "Tap outside", "Closes the window."),
             )
         ),
         GestureGroup(
-            title = stringResource(R.string.gesture_103),
+            title = "Utilities page",
             note = null,
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, stringResource(R.string.gesture_104), stringResource(R.string.gesture_105)),
-                GestureLine(Icons.Rounded.ArrowUpward, stringResource(R.string.gesture_106), stringResource(R.string.gesture_x15)),
+                GestureLine(Icons.Rounded.TouchApp, "Tap a tile", "Runs it: flashlight, Wi-Fi, timer, stopwatch and the rest. The timer asks for a length first."),
+                GestureLine(Icons.Rounded.ArrowUpward, "Swipe on a scrolling widget's edge", "A widget that scrolls up and down keeps its own swipes, so use the thin strip on its left or right edge to go back to the apps page."),
             )
         ),
     )
 }
 
-/** The full list of gestures, grouped by where they happen. Shows the actions as they are set right now. */
+/** Full list of gestures, grouped by where they happen. */
 @Composable
 fun GestureReferenceCard(settings: SmartIslandSettings) {
     val groups = gestureGroups(settings)
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-        modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                IconBadge(Icons.Rounded.Gesture, size = 36)
+    SettingsCard {
+        Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                IconBadge(Icons.Rounded.Gesture, size = 38)
                 Column {
-                    Text(stringResource(R.string.gesture_108), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
-                        stringResource(R.string.gesture_109),
+                        text = stringResource(R.string.gesture_ref_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.gesture_ref_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
             groups.forEachIndexed { index, group ->
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-                Text(group.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                group.note?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                group.lines.forEach { line ->
-                    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        IconBadge(line.icon, size = 30)
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(line.gesture, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            Text(line.result, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 17.sp)
+                SettingsDivider(0.25f)
+                CollapsibleCard(
+                    title = group.title,
+                    stateKey = "gesture_ref_group_$index",
+                    summary = stringResource(R.string.gesture_ref_group_count, group.lines.size),
+                    initiallyExpanded = index == 0,
+                    framed = false
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        group.note?.let {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        group.lines.forEach { line ->
+                            Row(
+                                verticalAlignment = Alignment.Top,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                IconBadge(line.icon, size = 30)
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = line.gesture,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = line.result,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -255,11 +290,12 @@ private fun IconBadge(icon: ImageVector, size: Int) {
             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size((size * 0.55f).dp))
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size((size * 0.55f).dp))
     }
 }
 
-// The tour for new users: a few steps, one idea each, in the order a person meets them.
+// The tour for new users: a few steps, 1 idea each
 
 private data class TourStep(val icon: ImageVector, val title: String, val points: List<String>, val tip: String)
 
@@ -272,84 +308,79 @@ private fun tourSteps(settings: SmartIslandSettings): List<TourStep> {
     val cardHold = getSwipeActionTitle(SwipeAction.fromId(settings.swipeHoldUpAction, SwipeAction.DismissAll))
     return listOf(
         TourStep(
-            Icons.Rounded.Gesture, stringResource(R.string.gesture_110),
+            Icons.Rounded.Gesture, "Meet your island",
             listOf(
-                stringResource(R.string.gesture_x07),
-                stringResource(R.string.gesture_112),
-                stringResource(R.string.gesture_113)
+                "Smart Island sits around your camera cutout and shows what is happening: calls, music, timers, charging, downloads and notifications.",
+                "It starts small, as the pill. Everything else opens from it with a touch.",
+                "It needs a few permissions to work. The Permissions screen in the app walks you through them."
             ),
-            stringResource(R.string.gesture_114)
+            "No cards yet? Play some music or start a timer and the pill will show it."
         ),
         TourStep(
-            Icons.Rounded.TouchApp, stringResource(R.string.gesture_115),
+            Icons.Rounded.TouchApp, "Tap to open",
             listOf(
-                stringResource(R.string.gesture_116),
-                stringResource(R.string.gesture_117),
-                stringResource(R.string.gesture_118),
-                stringResource(R.string.gesture_119),
-                stringResource(R.string.gesture_120)
+                "Tap an icon on the pill once to expand it into a full card with its buttons.",
+                "Tap the empty middle of the pill, over the camera spot, to put the cards away. When open, tapping the same top spot closes the card.",
+                "Tap the card to open the app it came from.",
+                "Tap anywhere outside the card to close it again.",
+                "Tap a smaller bubble beside the main pill to switch to that event."
             ),
-            stringResource(R.string.gesture_121)
+            "On a hidden pill, one tap brings it back. Tapping the bare camera hole itself does nothing."
         ),
         TourStep(
-            Icons.Rounded.Swipe, stringResource(R.string.gesture_122),
+            Icons.Rounded.Swipe, "Swipe the pill",
             listOf(
-                stringResource(R.string.gesture_123, left),
-                stringResource(R.string.gesture_124, right),
-                stringResource(R.string.gesture_125, up),
-                stringResource(R.string.gesture_126)
+                "Swipe left: $left.",
+                "Swipe right: $right.",
+                "Swipe up: $up."
             ),
-            stringResource(R.string.gesture_127)
+            "The island follows your finger. Change your mind halfway and pull back to cancel."
         ),
         TourStep(
-            Icons.Rounded.TouchApp, stringResource(R.string.gesture_015),
+            Icons.Rounded.TouchApp, "Long press",
             listOf(
                 if (settings.enableAppShortcuts) {
-                    stringResource(R.string.gesture_129)
+                    "Long press the pill to open your quick-launch apps. Pin your favourites under App Shortcuts."
                 } else {
-                    stringResource(R.string.gesture_130)
+                    "Long press the pill to hide or show it."
                 },
-                stringResource(R.string.gesture_x16),
-                stringResource(R.string.gesture_132)
+                "Long press the camera hole itself, when it sits outside the pill, or the middle band: the normal long press action, so hide or show by default.",
+                "On the small idle circle, a long press hides or shows the pill."
             ),
-            stringResource(R.string.gesture_133)
+            "Prefer hide / show on the pill? Turn App Shortcuts off, or change the long press action."
         ),
         TourStep(
-            Icons.Rounded.ArrowUpward, stringResource(R.string.gesture_134),
+            Icons.Rounded.ArrowUpward, "On the open card",
             listOf(
-                stringResource(R.string.gesture_135, cardUp),
-                stringResource(R.string.gesture_x08, cardHold),
-                stringResource(R.string.gesture_137),
-                stringResource(R.string.gesture_138)
+                "Swipe up: $cardUp.",
+                "Hold for a moment until you feel a pulse, then swipe up: $cardHold.",
+                "Swipe down opens long text, pictures and stickers when the card has them, one step at a time. Swipe up goes one step back.",
+                "Pull the handle at the card's bottom edge to open the app in a floating window."
             ),
-            stringResource(R.string.gesture_139)
+            "Buttons on a card are the app's own, so Reply, Pause or Stop work just like in the shade."
         ),
         TourStep(
-            Icons.Rounded.Apps, stringResource(R.string.gesture_140),
+            Icons.Rounded.Apps, "Quick-launch and utilities",
             listOf(
-                stringResource(R.string.gesture_141),
-                stringResource(R.string.gesture_142),
-                stringResource(R.string.gesture_143),
-                stringResource(R.string.gesture_144)
+                "In the quick-launch window, swipe up or down to switch between your apps and the Utilities page.",
+                "Swipe left or right for Recents, when it is on.",
+                "Utilities are one-tap tiles: flashlight, Wi-Fi, timer, stopwatch, screenshot and more. You can add widgets too.",
+                "A widget that scrolls up and down has a thin edge strip on each side that swipes back to the apps."
             ),
-            stringResource(R.string.gesture_145)
+            "Edit the grid under App Shortcuts."
         ),
         TourStep(
-            Icons.Rounded.Tune, stringResource(R.string.gesture_146),
+            Icons.Rounded.Tune, "Make it yours",
             listOf(
-                stringResource(R.string.gesture_147),
-                stringResource(R.string.gesture_148),
-                stringResource(R.string.gesture_149)
+                "Every swipe action can be changed on the Gestures screen, or switched off.",
+                "Too twitchy or too stiff? Set Gesture sensitivity to Low, Normal or High.",
+                "Vibration strength, animation speed and colours are in Settings too."
             ),
-            stringResource(R.string.gesture_150)
+            "You can open this tour again any time from the top of the Gestures screen."
         ),
     )
 }
 
-/**
- * The new-user tour: a dialog of steps with Back / Next. Reached from the welcome dialog and from the top of the
- * Gestures screen. [onFinish] is called by Done, by Skip and by tapping outside.
- */
 @Composable
 fun NewUserTour(settings: SmartIslandSettings, onFinish: () -> Unit) {
     val steps = tourSteps(settings)
@@ -368,13 +399,13 @@ fun NewUserTour(settings: SmartIslandSettings, onFinish: () -> Unit) {
             Column(modifier = Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        stringResource(R.string.gesture_x09, index + 1, steps.size),
+                        "Step ${index + 1} of ${steps.size}",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
                     )
-                    if (!last) TextButton(onClick = onFinish) { Text(stringResource(R.string.gesture_skip)) }
+                    if (!last) TextButton(onClick = onFinish) { Text("Skip") }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     steps.indices.forEach { i ->
@@ -390,7 +421,8 @@ fun NewUserTour(settings: SmartIslandSettings, onFinish: () -> Unit) {
                         )
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     IconBadge(step.icon, size = 48)
                     Text(step.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 }
@@ -409,7 +441,8 @@ fun NewUserTour(settings: SmartIslandSettings, onFinish: () -> Unit) {
                                     .clip(CircleShape)
                                     .background(MaterialTheme.colorScheme.primary)
                             )
-                            Text(point, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp, modifier = Modifier.weight(1f))
+                            Text(point, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp,
+                                modifier = Modifier.weight(1f))
                         }
                     }
                     Surface(
@@ -417,19 +450,22 @@ fun NewUserTour(settings: SmartIslandSettings, onFinish: () -> Unit) {
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
-                            Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                            Text(step.tip, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 17.sp)
+                        Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.Top) {
+                            Icon(Icons.Rounded.Lightbulb, contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                            Text(step.tip, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 17.sp)
                         }
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (index > 0) {
-                        TextButton(onClick = { index -= 1 }) { Text(stringResource(R.string.a11y_back)) }
+                        TextButton(onClick = { index -= 1 }) { Text("Back") }
                     }
                     Spacer(Modifier.weight(1f))
                     Button(onClick = { if (last) onFinish() else index += 1 }, shape = RoundedCornerShape(14.dp)) {
-                        Text(if (last) stringResource(R.string.gesture_x10) else stringResource(R.string.gesture_x11), fontWeight = FontWeight.Bold)
+                        Text(if (last) "Done" else "Next", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -437,7 +473,7 @@ fun NewUserTour(settings: SmartIslandSettings, onFinish: () -> Unit) {
     }
 }
 
-/** The card at the top of the Gestures screen that opens the tour. */
+/** Card at the top of the Gestures screen that opens the tour. */
 @Composable
 fun NewUserTourCard(onStart: () -> Unit) {
     Card(
@@ -457,14 +493,14 @@ fun NewUserTourCard(onStart: () -> Unit) {
         ) {
             IconBadge(Icons.Rounded.Lightbulb, size = 40)
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.gesture_152), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.desc_new_to_smart_island), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    stringResource(R.string.gesture_153),
+                    "Take a one-minute tour of the gestures.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Text(stringResource(R.string.action_start), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            Text("Start", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
         }
     }
 }

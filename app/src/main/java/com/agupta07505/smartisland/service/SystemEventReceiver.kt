@@ -16,35 +16,42 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.INotificationRepository
+import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.IslandEvent
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
-import com.agupta07505.smartisland.util.NotificationCooldownManager
+import com.agupta07505.smartisland.model.IslandTimings
+import com.agupta07505.smartisland.util.postSystemEvent
+import com.agupta07505.smartisland.util.quietly
 import com.agupta07505.smartisland.util.runCatchingLogged
+
+private const val TAG = "SystemEventReceiver"
 
 class SystemEventReceiver(
     private val notificationRepository: INotificationRepository,
-    private val settingsProvider: () -> com.agupta07505.smartisland.data.SmartIslandSettings = { com.agupta07505.smartisland.data.SmartIslandSettings.Default },
+    private val settingsProvider: () -> SmartIslandSettings = { SmartIslandSettings.Default },
     private val isBatteryCardExpanded: () -> Boolean = { false }
 ) : BroadcastReceiver() {
 
     private var lastBatteryPct: Int = -1
     private var lastBatteryTitle: String? = null
+    /** 0 none, 1 low (20% or below), 2 critical (below 10%): each tier is announced once. */
+    private var lastLowTier: Int = 0
     private var isCurrentlyCharging: Boolean = false
     private var chargingKnown: Boolean = false
     private var unpluggedCardUntil: Long = 0L
     private var pluggedInCardUntil: Long = 0L
-    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var powerEventGen = 0
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     private var activeBluetoothAddress: String? = null
     private var lastBluetoothAddress: String? = null
     private var lastBluetoothConnectedTime: Long = 0L
-
-    private fun mayExpand(event: IslandEvent, wantsExpand: Boolean): Boolean =
-        wantsExpand && !NotificationCooldownManager.shouldThrottleSystemEvent(event.id, settingsProvider())
 
     fun release() {
         mainHandler.removeCallbacksAndMessages(null)
@@ -61,12 +68,12 @@ class SystemEventReceiver(
     companion object {
         private const val BLUETOOTH_DEBOUNCE_MS = 30_000L
         private const val EXPANDED_RECHECK_MS = 500L
-        private const val UNPLUGGED_DISPLAY_MS = com.agupta07505.smartisland.util.IslandTimings.UNPLUGGED_CARD_MS
-        private const val PLUGGED_IN_DISPLAY_MS = com.agupta07505.smartisland.util.IslandTimings.PLUGGED_IN_CARD_MS
+        private const val UNPLUGGED_DISPLAY_MS = IslandTimings.UNPLUGGED_CARD_MS
+        private const val PLUGGED_IN_DISPLAY_MS = IslandTimings.PLUGGED_IN_CARD_MS
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        runCatchingLogged("SystemEventReceiver", "Broadcast callback failed") {
+        runCatchingLogged(TAG, "Broadcast callback failed") {
             when (intent.action) {
                 BluetoothDevice.ACTION_ACL_CONNECTED -> {
                     val device = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -76,20 +83,20 @@ class SystemEventReceiver(
                         intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
                     }
                     val deviceName = try {
-                        device?.name?.takeIf { it.isNotBlank() } ?: "Bluetooth Device"
+                        device?.name?.takeIf { it.isNotBlank() } ?: context.getString(R.string.a11y_bluetooth_device)
                     } catch (e: SecurityException) {
-                        "Bluetooth Device"
+                        context.getString(R.string.a11y_bluetooth_device)
                     }
 
-                    // Smartwatches, trackers and peripherals must not hijack the island with connection alerts.
+                    // Smartwatches, trackers and peripherals must not hijack the island with connection alerts
                     if (isIgnoredBluetoothDevice(device, deviceName)) {
                         return@runCatchingLogged
                     }
 
-                    val address = runCatching { device?.address }.getOrNull()
+                    val address = device?.address
                     val now = System.currentTimeMillis()
 
-                    // Debounce: a device already active or reconnected within the window does not auto-expand (no popup loops).
+                    // Debounce, a device active or reconnected within the window does not auto-expand (no popup loops)
                     val isRecentReconnection = address != null &&
                         address == lastBluetoothAddress &&
                         lastBluetoothConnectedTime > 0L &&
@@ -102,17 +109,17 @@ class SystemEventReceiver(
 
                     var batteryLevel = intent.getIntExtra("android.bluetooth.device.extra.BATTERY_LEVEL", -1)
                     if (batteryLevel !in 0..100) {
-                        batteryLevel = runCatching {
+                        batteryLevel = quietly(-1) {
                             val method = device?.javaClass?.getMethod("getBatteryLevel")
                             (method?.invoke(device) as? Int) ?: -1
-                        }.getOrDefault(-1)
+                        }
                     }
                     val statusText = if (batteryLevel in 0..100) {
                         "Connected • $batteryLevel%"
                     } else {
                         "Connected"
                     }
-                    notificationRepository.postNotification(
+                    notificationRepository.postSystemEvent(
                         IslandNotification(
                             key = "system_bluetooth",
                             packageName = "com.android.bluetooth",
@@ -124,7 +131,9 @@ class SystemEventReceiver(
                             progressMax = 100,
                             timeMillis = System.currentTimeMillis()
                         ),
-                        autoExpand = mayExpand(IslandEvent.BLUETOOTH, autoExpand)
+                        IslandEvent.BLUETOOTH.id,
+                        settingsProvider(),
+                        wantsExpand = autoExpand
                     )
                 }
                 "android.bluetooth.device.action.BATTERY_LEVEL_CHANGED" -> {
@@ -150,17 +159,18 @@ class SystemEventReceiver(
                         @Suppress("DEPRECATION")
                         intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
                     }
-                    val disconnectedAddress = runCatching { disconnectedDevice?.address }.getOrNull()
+                    val disconnectedAddress = disconnectedDevice?.address
 
-                    // Only dismiss when the disconnected device is the active one (or unknown), so a smartwatch
-                    // disconnecting does not remove the card while earbuds are connected.
-                    if (activeBluetoothAddress == null || disconnectedAddress == null || disconnectedAddress == activeBluetoothAddress) {
+                    // Only when the disconnected device is the active one (or unknown), a smartwatch must not remove
+                    // the card while earbuds are connected
+                    if (activeBluetoothAddress == null || disconnectedAddress == null
+                        || disconnectedAddress == activeBluetoothAddress) {
                         activeBluetoothAddress = null
                         notificationRepository.removeNotification("system_bluetooth")
                     }
                 }
                 Intent.ACTION_POWER_CONNECTED -> {
-                    // ACTION_BATTERY_CHANGED may already have announced this plug-in.
+                    // ACTION_BATTERY_CHANGED may already have announced this plug-in
                     val alreadyAnnounced = chargingKnown && isCurrentlyCharging
                     chargingKnown = true
                     isCurrentlyCharging = true
@@ -187,7 +197,7 @@ class SystemEventReceiver(
                 Intent.ACTION_BATTERY_CHANGED -> {
                     val charging = isCharging(intent)
                     if (!chargingKnown) {
-                        // Sticky broadcast on registration: adopt the current state silently, not as a new plug-in or unplug event.
+                        // Sticky broadcast, adopt the current state silently, not as a new plug-in or unplug
                         chargingKnown = true
                         isCurrentlyCharging = charging
                         if (charging) {
@@ -213,7 +223,7 @@ class SystemEventReceiver(
     }
 
     private fun isCharging(intent: Intent): Boolean {
-        // A connected charger counts even when the status says NOT_CHARGING (charge limit or heat protection pause charging).
+        // A charger counts even when the status says NOT_CHARGING (charge limit or heat protection)
         val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)
         if (plugged > 0) return true
         val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
@@ -222,9 +232,11 @@ class SystemEventReceiver(
     }
 
     private fun getBatteryIntent(context: Context, batteryIntent: Intent?): Intent? {
-        return batteryIntent?.takeIf { it.hasExtra(BatteryManager.EXTRA_LEVEL) } ?: runCatchingLogged("SystemEventReceiver", "registerReceiver BATTERY_CHANGED failed") {
+        return batteryIntent?.takeIf { it.hasExtra(BatteryManager.EXTRA_LEVEL) }
+            ?: runCatchingLogged(TAG, "registerReceiver BATTERY_CHANGED failed") {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED), Context.RECEIVER_NOT_EXPORTED)
+                context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+                    Context.RECEIVER_NOT_EXPORTED)
             } else {
                 @Suppress("UnspecifiedRegisterReceiverFlag")
                 context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -237,25 +249,29 @@ class SystemEventReceiver(
         val level = intentToUse?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = intentToUse?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: 100
         val pct = if (scale > 0 && level >= 0) (level * 100 / scale.toFloat()).toInt().coerceIn(0, 100) else 0
+        val gen = ++powerEventGen
         unpluggedCardUntil = System.currentTimeMillis() + UNPLUGGED_DISPLAY_MS
         pluggedInCardUntil = 0L
         lastBatteryPct = -1
         lastBatteryTitle = null
-        notificationRepository.postNotification(
+        lastLowTier = 0
+        notificationRepository.postSystemEvent(
             IslandNotification(
                 key = "system_battery",
                 packageName = "com.android.systemui",
                 appName = "System",
-                title = context.getString(R.string.label_unplugged),
+                title = "Unplugged",
                 text = "$pct%",
                 category = "battery_plugged_out",
                 mode = IslandMode.Battery,
                 timeMillis = System.currentTimeMillis()
             ),
-            autoExpand = mayExpand(IslandEvent.PLUGGED_OUT, true)
+            IslandEvent.PLUGGED_OUT.id,
+            settingsProvider(),
+            wantsExpand = true
         )
         postUnlessExpanded(UNPLUGGED_DISPLAY_MS + 100L) {
-            if (!isCurrentlyCharging) updateBatteryState(context, null, autoExpand = false)
+            if (gen == powerEventGen && !isCurrentlyCharging) updateBatteryState(context, null, autoExpand = false)
         }
     }
 
@@ -283,14 +299,14 @@ class SystemEventReceiver(
         }
 
         if (isPowerSave) {
-            val title = context.getString(R.string.label_battery_saver_on)
-            // A short warning: announced once per state, not again for every percent that follows.
+            val title = "Battery Saver ON"
+            // Announced once per state, not again for every percent after
             if (!autoExpand && title == lastBatteryTitle) return
             lastBatteryPct = batteryPct
             lastBatteryTitle = title
             scheduleWarningRemoval("battery_saver")
 
-            notificationRepository.postNotification(
+            notificationRepository.postSystemEvent(
                 IslandNotification(
                     key = "system_battery",
                     packageName = "com.android.systemui",
@@ -301,17 +317,21 @@ class SystemEventReceiver(
                     mode = IslandMode.Battery,
                     timeMillis = System.currentTimeMillis()
                 ),
-                autoExpand = mayExpand(IslandEvent.BATTERY_SAVER, autoExpand)
+                IslandEvent.BATTERY_SAVER.id,
+                settingsProvider(),
+                wantsExpand = autoExpand
             )
         } else if (isLowBattery) {
-            val title = context.getString(R.string.label_low_battery)
-            // A short warning: announced once per state, not again for every percent that follows.
-            if (!autoExpand && title == lastBatteryTitle) return
+            val title = "Low Battery"
+            val tier = if (batteryPct < 10) 2 else 1
+            val reachedCritical = tier > lastLowTier && tier == 2 && lastBatteryTitle == title
+            if (!autoExpand && title == lastBatteryTitle && tier <= lastLowTier) return
             lastBatteryPct = batteryPct
             lastBatteryTitle = title
+            lastLowTier = tier
             scheduleWarningRemoval("battery_low")
 
-            notificationRepository.postNotification(
+            notificationRepository.postSystemEvent(
                 IslandNotification(
                     key = "system_battery",
                     packageName = "com.android.systemui",
@@ -322,18 +342,22 @@ class SystemEventReceiver(
                     mode = IslandMode.Battery,
                     timeMillis = System.currentTimeMillis()
                 ),
-                autoExpand = mayExpand(IslandEvent.LOW_BATTERY, autoExpand)
+                IslandEvent.LOW_BATTERY.id,
+                settingsProvider(),
+                wantsExpand = autoExpand || reachedCritical
             )
         } else {
-            // A battery card that is open in the expanded island stays; the held timer clears it after it closes.
+            // the held timer clears it after the island closes
             if (isBatteryCardExpanded()) return
             lastBatteryPct = -1
             lastBatteryTitle = null
+            lastLowTier = 0
             notificationRepository.removeNotification("system_battery")
         }
     }
 
-    private fun updateBatteryIsland(context: Context, batteryIntent: Intent?, autoExpand: Boolean, event: String? = null) {
+    private fun updateBatteryIsland(context: Context, batteryIntent: Intent?, autoExpand: Boolean,
+            event: String? = null) {
         if (event != "plugged_in" && System.currentTimeMillis() < pluggedInCardUntil) return
         val intentToUse = getBatteryIntent(context, batteryIntent)
         val level = intentToUse?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: 0
@@ -345,11 +369,13 @@ class SystemEventReceiver(
         val isFull = status == BatteryManager.BATTERY_STATUS_FULL
         val isPlugEvent = event == "plugged_in" && !isFull
         if (!isFull && !isPlugEvent) {
-            // Charging, not full, no plug event: no card. Clears the brief plugged-in card once it is over,
-            // unless that card is open in the expanded island (the held timer clears it after the island closes).
+            // Charging, not full, no plug event: no card
+            // Clears the brief plugged-in card once over, unless it is open in the expanded island (the held timer
+            // clears it after)
             if (isBatteryCardExpanded()) return
             lastBatteryPct = -1
             lastBatteryTitle = null
+            lastLowTier = 0
             notificationRepository.removeNotification("system_battery")
             return
         }
@@ -362,7 +388,7 @@ class SystemEventReceiver(
         lastBatteryTitle = title
         if (isFull) scheduleWarningRemoval("battery_full")
 
-        notificationRepository.postNotification(
+        notificationRepository.postSystemEvent(
             IslandNotification(
                 key = "system_battery",
                 packageName = "com.android.systemui",
@@ -374,17 +400,21 @@ class SystemEventReceiver(
                 icon = null,
                 timeMillis = System.currentTimeMillis()
             ),
-            autoExpand = mayExpand(cooldownEvent, autoExpand)
+            cooldownEvent.id,
+            settingsProvider(),
+            wantsExpand = autoExpand
         )
 
         if (isPlugEvent) {
+            val gen = ++powerEventGen
             pluggedInCardUntil = System.currentTimeMillis() + PLUGGED_IN_DISPLAY_MS
             postUnlessExpanded(PLUGGED_IN_DISPLAY_MS + 100L) {
-                // Still on the charger: the brief card is over, so clear it (or show "fully charged").
-                if (isCurrentlyCharging) {
+                // Still on the charger: the brief card is over, clear it (or show "fully charged")
+                if (gen == powerEventGen && isCurrentlyCharging) {
                     pluggedInCardUntil = 0L
                     lastBatteryPct = -1
                     lastBatteryTitle = null
+                    lastLowTier = 0
                     updateBatteryIsland(context, null, autoExpand = false)
                 }
             }
@@ -397,20 +427,19 @@ class SystemEventReceiver(
 
         val bluetoothClass = try {
             device.bluetoothClass
-        } catch (e: SecurityException) {
-            null
         } catch (e: Exception) {
+            // Without the Bluetooth permission this throws SecurityException; any failure just means no class
             null
         }
         val majorClass = bluetoothClass?.majorDeviceClass
         val deviceClass = bluetoothClass?.deviceClass
 
-        // Audio/video devices (earbuds, headphones, car audio, speakers, headsets) are allowed.
+        // Earbuds, headphones, car audio, speakers, headsets are allowed.
         if (majorClass == BluetoothClass.Device.Major.AUDIO_VIDEO) {
             return false
         }
 
-        // Wearables, health sensors and peripherals (mice, keyboards, controllers) are filtered out.
+        // Wearables, health sensors and peripherals (mice, keyboards, controllers) are filtered out
         if (majorClass == BluetoothClass.Device.Major.WEARABLE ||
             majorClass == BluetoothClass.Device.Major.HEALTH ||
             majorClass == BluetoothClass.Device.Major.PERIPHERAL
@@ -427,7 +456,7 @@ class SystemEventReceiver(
             return true
         }
 
-        // Name heuristics for smartwatches, fitness bands and trackers.
+        // name heuristics for smartwatches, fitness bands and trackers
         val lowerName = deviceName.lowercase()
         val wearableKeywords = listOf(
             "watch", "smartwatch", "wear os", "fitbit", "garmin", "amazfit",
@@ -438,7 +467,6 @@ class SystemEventReceiver(
             return true
         }
 
-        // HID keywords.
         val peripheralKeywords = listOf("mouse", "keyboard", "trackpad", "gamepad", "controller", "stylus", "s pen")
         if (peripheralKeywords.any { lowerName.contains(it) }) {
             return true
