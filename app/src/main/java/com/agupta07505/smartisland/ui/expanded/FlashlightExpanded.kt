@@ -410,6 +410,7 @@ private fun ModePill(icon: ImageVector, label: String, active: Boolean, beamColo
 @Composable
 private fun StrobeControls(state: TorchCardState, beamColor: Color) {
     val palette = LocalIslandPalette.current
+    val backToFlashlight = stringResource(R.string.label_back_to_flashlight)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(
@@ -419,7 +420,7 @@ private fun StrobeControls(state: TorchCardState, beamColor: Color) {
                     .background(palette.tint(0.1f))
                     .border(1.dp, palette.tint(0.12f), CircleShape)
                     .clickable { TorchController.back() }
-                    .semantics { contentDescription = stringResource(R.string.label_back_to_flashlight) },
+                    .semantics { contentDescription = backToFlashlight },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = palette.text, modifier = Modifier.size(20.dp))
@@ -459,6 +460,7 @@ private fun strobeNote(state: TorchCardState): String {
 @Composable
 private fun StrobeSlider(hz: Int, beamColor: Color) {
     val palette = LocalIslandPalette.current
+    val strobeFreq = stringResource(R.string.label_strobe_frequency_hz)
     val currentHz by rememberUpdatedState(hz)
     BoxWithConstraints(
         Modifier
@@ -481,7 +483,7 @@ private fun StrobeSlider(hz: Int, beamColor: Color) {
                 }
             }
             .semantics {
-                contentDescription = stringResource(R.string.label_strobe_frequency_hz)
+                contentDescription = strobeFreq
                 progressBarRangeInfo = ProgressBarRangeInfo(
                     currentHz.toFloat(), TorchCardState.MIN_HZ.toFloat()..TorchCardState.MAX_HZ.toFloat(),
                     TorchCardState.MAX_HZ - TorchCardState.MIN_HZ - 1
