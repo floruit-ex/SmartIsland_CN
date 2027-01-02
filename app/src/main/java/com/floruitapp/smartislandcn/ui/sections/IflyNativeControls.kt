@@ -58,11 +58,9 @@ private fun Context.iflySettings(): List<IflyEntry> {
     }
     val policy = status("已授权", "未授权") { notifications?.isNotificationPolicyAccessGranted }
     val zen = status {
-        when (notifications?.currentInterruptionFilter) {
-            null, NotificationManager.INTERRUPTION_FILTER_UNKNOWN -> null
-            NotificationManager.INTERRUPTION_FILTER_ALL -> false
-            else -> true
-        }
+        val filter = notifications?.currentInterruptionFilter
+        if (filter == null || filter == NotificationManager.INTERRUPTION_FILTER_UNKNOWN) null
+        else filter != NotificationManager.INTERRUPTION_FILTER_ALL
     }
     val posting = status { notifications?.areNotificationsEnabled() }
     val overlay = status { isOverlayAccessibilityServiceEnabled() }

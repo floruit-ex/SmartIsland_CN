@@ -21,14 +21,22 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/configure-pages@v5
-      - name: Check static entry points
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Build Chinese documentation and local search
+        working-directory: site
         run: |
-          test -s site/index.html
-          test -s site/style.css
-          node --check site/main.js
+          npm ci --no-audit --no-fund
+          npm run build
+          test -s docs/.vitepress/dist/guide/gestures.html
+          test -s docs/.vitepress/dist/gesture.svg
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: site/docs/.vitepress/dist
       - id: deployment
         uses: actions/deploy-pages@v4

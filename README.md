@@ -20,7 +20,7 @@
 
 ## Smart Island CN
 
-[产品主页](https://floruit-ex.github.io/SmartIsland_CN/) · [使用指南](https://floruit-ex.github.io/SmartIsland_CN/#start) · [构建记录](https://github.com/floruit-ex/SmartIsland_CN/actions)
+[产品主页](https://floruit-ex.github.io/SmartIsland_CN/) · [使用指南](https://floruit-ex.github.io/SmartIsland_CN/guide/start.html) · [构建记录](https://github.com/floruit-ex/SmartIsland_CN/actions)
 
 中文版主要开发者：**floruit-ex**。基于 Animesh Gupta 的 SmartIsland，提供简体中文界面。
 
