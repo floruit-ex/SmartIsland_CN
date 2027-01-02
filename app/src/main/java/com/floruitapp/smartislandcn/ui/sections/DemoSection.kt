@@ -197,14 +197,21 @@ private fun DemoGroupCard(
     fun isShowing(e: IslandEvent) =
         if (e == IslandEvent.NOTIFICATION) showingKeys.any { DemoNotification.isDemoKey(it) }
         else DemoEvents.keyFor(e) in showingKeys
+    val groupTitle = when (group) {
+        "Power" -> "电源"
+        "Connectivity" -> "连接"
+        "Modes" -> "模式"
+        "Activities" -> "活动"
+        else -> group
+    }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted -> if (granted) DemoNotification.post(context) }
     val showingCount = events.count { isShowing(it) }
     CollapsibleCard(
-        title = group,
+        title = groupTitle,
         stateKey = "demo_group_$group",
-        summary = if (showingCount > 0) "$showingCount showing" else "${events.size} samples",
+        summary = if (showingCount > 0) "正在显示 $showingCount 项" else "${events.size} 个示例",
         icon = iconFor(events.first()),
         initiallyExpanded = false
     ) {

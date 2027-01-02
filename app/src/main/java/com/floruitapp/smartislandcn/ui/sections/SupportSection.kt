@@ -60,7 +60,7 @@ fun SupportSection() {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/floruit-ex/SmartIsland_CN"))
                         runCatchingLogged(TAG, "Failed to open Star on GitHub link") {
                             context.startActivity(intent)
-                        } ?: context.showToast("Cannot open link")
+                        } ?: context.showToast("无法打开链接")
                     }
                 )
                 SettingsDivider(0.25f)
@@ -71,10 +71,10 @@ fun SupportSection() {
                     icon = Icons.Rounded.Feedback,
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW,
-                            Uri.parse("https://github.com/floruit-ex/SmartIsland_CN/issues/new?template=feature_request.md"))
+                            Uri.parse("https://github.com/floruit-ex/SmartIsland_CN"))
                         runCatchingLogged(TAG, "Failed to open Feature Request link") {
                             context.startActivity(intent)
-                        } ?: context.showToast("Cannot open link")
+                        } ?: context.showToast("无法打开链接")
                     }
                 )
                 SettingsDivider(0.25f)
@@ -85,10 +85,10 @@ fun SupportSection() {
                     icon = Icons.Rounded.BugReport,
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW,
-                            Uri.parse("https://github.com/floruit-ex/SmartIsland_CN/issues/new?template=bug_report.md"))
+                            Uri.parse("https://github.com/floruit-ex/SmartIsland_CN"))
                         runCatchingLogged(TAG, "Failed to open Bug Report link") {
                             context.startActivity(intent)
-                        } ?: context.showToast("Cannot open link")
+                        } ?: context.showToast("无法打开链接")
                     }
                 )
                 SettingsDivider(0.25f)
@@ -99,10 +99,10 @@ fun SupportSection() {
                     icon = Icons.Rounded.Gavel,
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW,
-                            Uri.parse("https://github.com/floruit-ex/SmartIsland_CN/blob/main/LICENSE"))
+                            Uri.parse("https://github.com/floruit-ex/SmartIsland_CN/blob/master/LICENSE"))
                         runCatchingLogged(TAG, "Failed to open License link") {
                             context.startActivity(intent)
-                        } ?: context.showToast("Cannot open link")
+                        } ?: context.showToast("无法打开链接")
                     }
                 )
             }

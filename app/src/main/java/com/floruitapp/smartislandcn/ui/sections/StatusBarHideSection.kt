@@ -64,33 +64,33 @@ internal fun shizukuReadiness(context: Context): ShizukuReadiness = when {
 }
 
 internal fun statusBarSystemIconLabel(icon: StatusBarSystemIcon): String = when (icon) {
-    StatusBarSystemIcon.Battery -> "Battery"
+    StatusBarSystemIcon.Battery -> "电池"
     StatusBarSystemIcon.Wifi -> "Wi-Fi"
-    StatusBarSystemIcon.MobileSignal -> "Mobile signal"
-    StatusBarSystemIcon.MobileData -> "Mobile data type (4G, 5G)"
-    StatusBarSystemIcon.Bluetooth -> "Bluetooth"
-    StatusBarSystemIcon.Alarm -> "Alarm"
+    StatusBarSystemIcon.MobileSignal -> "移动信号"
+    StatusBarSystemIcon.MobileData -> "移动数据类型（4G、5G）"
+    StatusBarSystemIcon.Bluetooth -> "蓝牙"
+    StatusBarSystemIcon.Alarm -> "闹钟"
     StatusBarSystemIcon.Vpn -> "VPN"
-    StatusBarSystemIcon.Airplane -> "Airplane mode"
-    StatusBarSystemIcon.Hotspot -> "Hotspot"
-    StatusBarSystemIcon.Location -> "Location"
-    StatusBarSystemIcon.DoNotDisturb -> "Do not disturb"
-    StatusBarSystemIcon.Cast -> "Cast"
+    StatusBarSystemIcon.Airplane -> "飞行模式"
+    StatusBarSystemIcon.Hotspot -> "热点"
+    StatusBarSystemIcon.Location -> "位置"
+    StatusBarSystemIcon.DoNotDisturb -> "勿扰模式"
+    StatusBarSystemIcon.Cast -> "投屏"
     StatusBarSystemIcon.Nfc -> "NFC"
-    StatusBarSystemIcon.Vibrate -> "Vibrate"
-    StatusBarSystemIcon.Mute -> "Mute"
-    StatusBarSystemIcon.Headset -> "Headset"
-    StatusBarSystemIcon.Privacy -> "Microphone and camera"
-    StatusBarSystemIcon.Sync -> "Sync"
-    StatusBarSystemIcon.WorkProfile -> "Work profile"
-    StatusBarSystemIcon.AutoRotate -> "Auto-rotate screen"
-    StatusBarSystemIcon.Firewall -> "Firewall"
-    StatusBarSystemIcon.Ethernet -> "Ethernet"
-    StatusBarSystemIcon.DataSaver -> "Data saver"
-    StatusBarSystemIcon.CallStrength -> "Call strength"
-    StatusBarSystemIcon.Roaming -> "Roaming indicator"
-    StatusBarSystemIcon.HdCalling -> "HD calling (VoLTE/VoNR)"
-    StatusBarSystemIcon.WifiCalling -> "Wi-Fi calling (VoWiFi)"
+    StatusBarSystemIcon.Vibrate -> "振动"
+    StatusBarSystemIcon.Mute -> "静音"
+    StatusBarSystemIcon.Headset -> "耳机"
+    StatusBarSystemIcon.Privacy -> "麦克风和摄像头"
+    StatusBarSystemIcon.Sync -> "同步"
+    StatusBarSystemIcon.WorkProfile -> "工作资料"
+    StatusBarSystemIcon.AutoRotate -> "自动旋转屏幕"
+    StatusBarSystemIcon.Firewall -> "防火墙"
+    StatusBarSystemIcon.Ethernet -> "以太网"
+    StatusBarSystemIcon.DataSaver -> "流量节省"
+    StatusBarSystemIcon.CallStrength -> "通话信号"
+    StatusBarSystemIcon.Roaming -> "漫游指示"
+    StatusBarSystemIcon.HdCalling -> "高清通话（VoLTE/VoNR）"
+    StatusBarSystemIcon.WifiCalling -> "Wi-Fi 通话（VoWiFi）"
 }
 
 internal fun statusBarStateLabel(
@@ -99,12 +99,12 @@ internal fun statusBarStateLabel(
     status: StatusBarReapplier.Status,
     dynamic: Boolean = false
 ): String = when {
-    !hidden -> "Off"
-    readiness != ShizukuReadiness.Ready || status == StatusBarReapplier.Status.ShizukuLost -> "Needs Shizuku"
-    status == StatusBarReapplier.Status.Failed -> "Failed"
-    status == StatusBarReapplier.Status.Applied -> "Hidden"
-    dynamic -> "Standby"
-    else -> "Applying…"
+    !hidden -> "关闭"
+    readiness != ShizukuReadiness.Ready || status == StatusBarReapplier.Status.ShizukuLost -> "需要 Shizuku"
+    status == StatusBarReapplier.Status.Failed -> "失败"
+    status == StatusBarReapplier.Status.Applied -> "已隐藏"
+    dynamic -> "待机"
+    else -> "正在应用…"
 }
 
 @Composable
@@ -129,8 +129,8 @@ fun StatusBarHideSection(
     fun explainShizuku() {
         when (readiness) {
             ShizukuReadiness.NoPermission -> ShizukuManager.requestPermission()
-            ShizukuReadiness.NotInstalled -> context.showToast("Install Shizuku and start it first.", long = true)
-            else -> context.showToast("Shizuku is not running. Start it, then try again.", long = true)
+            ShizukuReadiness.NotInstalled -> context.showToast("请先安装并启动 Shizuku。", long = true)
+            else -> context.showToast("Shizuku 未运行。请启动后重试。", long = true)
         }
     }
 
@@ -176,13 +176,13 @@ fun StatusBarHideSection(
 private fun StatusBarHeaderBlock(stateLabel: String) {
     val semantic = MaterialTheme.semanticColors
     val (bg, fg, dot) = when (stateLabel) {
-        "Hidden" -> Triple(semantic.successContainer, semantic.onSuccessContainer, semantic.success)
-        "Standby" -> Triple(
+        "已隐藏" -> Triple(semantic.successContainer, semantic.onSuccessContainer, semantic.success)
+        "待机" -> Triple(
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer,
             MaterialTheme.colorScheme.secondary
         )
-        "Failed", "Needs Shizuku" -> Triple(
+        "失败", "需要 Shizuku" -> Triple(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer,
             MaterialTheme.colorScheme.error
@@ -215,9 +215,9 @@ private fun StatusBarHeaderBlock(stateLabel: String) {
 private fun ShizukuNeededBlock(readiness: ShizukuReadiness) {
     Text(
         text = when (readiness) {
-            ShizukuReadiness.NotInstalled -> "Shizuku is not installed. This feature needs it."
-            ShizukuReadiness.NotRunning -> "Shizuku is installed but not running. Start it to use this feature."
-            else -> "Shizuku is running but has not been given permission to Smart Island CN."
+            ShizukuReadiness.NotInstalled -> "未安装 Shizuku，此功能需要使用它。"
+            ShizukuReadiness.NotRunning -> "已安装 Shizuku，但尚未运行。请启动后使用此功能。"
+            else -> "Shizuku 正在运行，但本应用尚未获得 Shizuku 授权。"
         },
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.error
@@ -339,17 +339,17 @@ private fun WhatToHideBlock(
         fontWeight = FontWeight.SemiBold
     )
     StatusBarSwitchRow(
-        label = "Notification icons",
+        label = "通知图标",
         checked = settings.statusBarHideNotificationIcons,
         onChange = { value -> scope.launch { repository.setStatusBarHideNotificationIcons(value) } }
     )
     StatusBarSwitchRow(
-        label = "Clock",
+        label = "时钟",
         checked = settings.statusBarHideClock,
         onChange = { value -> scope.launch { repository.setStatusBarHideClock(value) } }
     )
     StatusBarSwitchRow(
-        label = "System icons",
+        label = "系统图标",
         checked = settings.statusBarHideAllSystemIcons,
         infoDescription = stringResource(R.string.status_bar_all_system_icons_note),
         onChange = { value ->
@@ -438,7 +438,7 @@ private fun RestoreBlock(
                     // Switch the setting off anyway
                     scope.launch { repository.setStatusBarHidden(false) }
                     context.showToast(
-                        "Turned off. The status bar is restored as soon as Shizuku is available.",
+                        "已关闭。Shizuku 可用后，状态栏会自动恢复。",
                         long = true
                     )
                 } else {
@@ -448,7 +448,7 @@ private fun RestoreBlock(
                         val result = StatusBarHider.restore(context)
                         restoring = false
                         context.showToast(
-                            if (result.isSuccess) "Status bar restored to the system default." else "Restore failed. Try again.",
+                            if (result.isSuccess) "状态栏已恢复为系统默认设置。" else "恢复失败，请重试。",
                             long = true
                         )
                     }

@@ -231,10 +231,17 @@ private fun EventGroupCard(
         if (landscape) settings.isLandscapeEventEnabled(event.id) else settings.isEventEnabled(event.id)
 
     val onCount = events.count { isOn(it) }
+    val groupTitle = when (group) {
+        "Power" -> "电源"
+        "Connectivity" -> "连接"
+        "Modes" -> "模式"
+        "Activities" -> "活动"
+        else -> group
+    }
     CollapsibleCard(
-        title = group,
+        title = groupTitle,
         stateKey = "events_${if (landscape) "land" else "port"}_$group",
-        summary = "$onCount of ${events.size} on",
+        summary = "已开启 $onCount / ${events.size}",
         icon = iconFor(events.first()),
         initiallyExpanded = groupIndex == 0,
         searchKeyPrefix = "event.$group.",
@@ -521,7 +528,7 @@ private fun EventTile(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Settings,
-                    contentDescription = "$title settings",
+                    contentDescription = "$title设置",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (checked) 0.85f else 0.55f),
                     modifier = Modifier.size(16.dp)
                 )

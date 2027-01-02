@@ -245,7 +245,7 @@ private fun RowScope.RecorderTexts(
         Spacer(Modifier.height(2.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = if (isPaused) "Paused • " else "$statusLabel • ",
+                text = if (isPaused) "已暂停 • " else "$statusLabel • ",
                 color = LocalIslandPalette.current.textMuted,
                 fontSize = 12.sp
             )
@@ -280,7 +280,7 @@ private fun RecorderToggleButton(
     ) {
         Icon(
             imageVector = if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-            contentDescription = toggleAction.title.ifBlank { if (isPaused) "Resume" else "Pause" },
+            contentDescription = toggleAction.title.ifBlank { if (isPaused) "继续" else "暂停" },
             tint = LocalIslandPalette.current.text,
             modifier = Modifier.size(20.dp)
         )

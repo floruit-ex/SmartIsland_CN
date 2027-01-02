@@ -109,7 +109,7 @@ internal fun ChangelogsHeader(
         )
         Icon(
             imageVector = if (isChangelogsExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-            contentDescription = if (isChangelogsExpanded) "Collapse" else "Expand",
+            contentDescription = if (isChangelogsExpanded) "收起" else "展开",
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -232,7 +232,7 @@ internal fun TopContributorsCard(
                     }
                     Column {
                         SettingsGroupTitle(stringResource(R.string.contributors_title))
-                        SettingsDescription("${contributors.size.coerceAtLeast(1)} Active Developer(s)")
+                        SettingsDescription("${contributors.size.coerceAtLeast(1)} 位活跃开发者")
                     }
                 }
 

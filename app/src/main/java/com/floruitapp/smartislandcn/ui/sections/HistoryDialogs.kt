@@ -120,7 +120,7 @@ internal fun HistoryDialogs(
                     if (selectedFilterPackage == targetApp.packageName) {
                         selectedFilterPackage = null
                     }
-                    context.showToast("Deleted $deleted notifications from ${targetApp.appName}")
+                    context.showToast("已删除 ${targetApp.appName} 的 $deleted 条通知")
                 }
                 packageToDeleteConfirm = null
             },
@@ -487,7 +487,7 @@ private fun NotificationDetailDialog(
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp)
             )
-            SettingsGroupTitle("Message Inspection Details")
+            SettingsGroupTitle("消息详情")
         }
 
         SettingsDivider()
@@ -499,26 +499,26 @@ private fun NotificationDetailDialog(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            DetailFieldItem(label = "Application", value = "${entry.appName} (${entry.packageName})")
+            DetailFieldItem(label = "应用",  value = "${entry.appName} (${entry.packageName})")
             if (entry.title.isNotBlank()) {
-                DetailFieldItem(label = "Title", value = entry.title)
+                DetailFieldItem(label = "标题",  value = entry.title)
             }
             if (entry.text.isNotBlank()) {
-                DetailFieldItem(label = "Text Content", value = entry.text)
+                DetailFieldItem(label = "正文",  value = entry.text)
             }
             if (!entry.subText.isNullOrBlank()) {
-                DetailFieldItem(label = "SubText", value = entry.subText)
+                DetailFieldItem(label = "副文本",  value = entry.subText)
             }
-            DetailFieldItem(label = "Received Time", value = fullDateFormatted)
+            DetailFieldItem(label = "接收时间",  value = fullDateFormatted)
             if (!entry.category.isNullOrBlank()) {
-                DetailFieldItem(label = "Category", value = entry.category)
+                DetailFieldItem(label = "类别",  value = entry.category)
             }
             if (!entry.channelId.isNullOrBlank()) {
-                DetailFieldItem(label = "Channel ID", value = entry.channelId)
+                DetailFieldItem(label = "通知渠道 ID",  value = entry.channelId)
             }
-            DetailFieldItem(label = "Island Mode", value = entry.mode)
+            DetailFieldItem(label = "灵动岛模式",  value = entry.mode)
             if (entry.actionTitles.isNotEmpty()) {
-                DetailFieldItem(label = "Action Buttons", value = entry.actionTitles.joinToString(", "))
+                DetailFieldItem(label = "操作按钮",  value = entry.actionTitles.joinToString(", "))
             }
         }
 

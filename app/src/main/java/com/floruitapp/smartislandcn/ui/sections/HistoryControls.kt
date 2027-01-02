@@ -114,7 +114,7 @@ internal fun HistoryMasterCard(
                     Column {
                         SettingsGroupTitle(stringResource(R.string.history_title))
                          Text(
-                             text = if (enabled) "Saving history • Private on device" else "Disabled",
+                             text = if (enabled) "正在本机私密保存记录" else "已关闭",
                              style = MaterialTheme.typography.bodySmall,
                              color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                          )
@@ -315,12 +315,12 @@ private fun RetentionRow(
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = when (retentionHours) {
-                        24 -> "24 Hours"
-                        72 -> "3 Days"
-                        168 -> "7 Days"
-                        720 -> "30 Days"
-                        -1 -> "Forever"
-                        else -> "3 Days"
+                        24 -> "24 小时"
+                        72 -> "3 天"
+                        168 -> "7 天"
+                        720 -> "30 天"
+                        -1 -> "永久"
+                        else -> "3 天"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Medium

@@ -155,10 +155,10 @@ private fun PillGestureRow(gesture: ConfigurableGesture, settings: SmartIslandSe
                 )
             }
             val gestureLabel = when (gesture) {
-                ConfigurableGesture.PillSwipeLeft -> "Swipe Left"
-                ConfigurableGesture.PillSwipeRight -> "Swipe Right"
-                ConfigurableGesture.PillSwipeUp -> "Swipe Up"
-                ConfigurableGesture.PillSwipeDown -> "Swipe Down"
+                ConfigurableGesture.PillSwipeLeft -> "向左滑动"
+                ConfigurableGesture.PillSwipeRight -> "向右滑动"
+                ConfigurableGesture.PillSwipeUp -> "向上滑动"
+                ConfigurableGesture.PillSwipeDown -> "向下滑动"
                 else -> stringResource(gesture.titleRes)
             }
             Column(modifier = Modifier.padding(end = 8.dp)) {
@@ -346,11 +346,11 @@ private fun ExpandedGestureRow(gesture: ConfigurableGesture, settings: SmartIsla
                 )
             }
             val gestureLabel = when (gesture) {
-                ConfigurableGesture.ExpandedSwipeUp -> "Swipe Up"
-                ConfigurableGesture.ExpandedSwipeHoldUp -> "Hold & Swipe Up"
-                ConfigurableGesture.ExpandedSwipeDown -> "Swipe Down"
-                ConfigurableGesture.ExpandedSwipeLeft -> "Swipe Left"
-                ConfigurableGesture.ExpandedSwipeRight -> "Swipe Right"
+                ConfigurableGesture.ExpandedSwipeUp -> "向上滑动"
+                ConfigurableGesture.ExpandedSwipeHoldUp -> "按住并向上滑动"
+                ConfigurableGesture.ExpandedSwipeDown -> "向下滑动"
+                ConfigurableGesture.ExpandedSwipeLeft -> "向左滑动"
+                ConfigurableGesture.ExpandedSwipeRight -> "向右滑动"
                 else -> stringResource(gesture.titleRes)
             }
             Column(modifier = Modifier.padding(end = 8.dp)) {

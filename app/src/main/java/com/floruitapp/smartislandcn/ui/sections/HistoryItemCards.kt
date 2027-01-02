@@ -249,7 +249,7 @@ private fun HistoryItemBody(
 
     if (entry.text.length > 120 || entry.title.length > 80) {
         Text(
-            text = if (isExpanded) "Show less" else "Show more",
+            text = if (isExpanded) "收起" else "展开更多",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
@@ -302,7 +302,7 @@ private fun HistoryItemButtons(
                     launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     context.startActivity(launchIntent)
                 } else {
-                    context.showToast("App not installed")
+                    context.showToast("应用未安装")
                 }
             },
             shape = RoundedCornerShape(8.dp),
@@ -321,9 +321,9 @@ private fun HistoryItemButtons(
                     if (entry.text.isNotBlank()) append(entry.text)
                 }
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                val clip = ClipData.newPlainText("SmartIsland Notification", fullText)
+                val clip = ClipData.newPlainText("Smart Island CN 通知", fullText)
                 clipboard?.setPrimaryClip(clip)
-                context.showToast("Notification text copied")
+                context.showToast("通知文本已复制")
             },
             shape = RoundedCornerShape(8.dp),
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),

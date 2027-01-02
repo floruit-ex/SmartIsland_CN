@@ -516,7 +516,7 @@ private fun ExpandTextButton(expanded: Boolean, onClick: () -> Unit) {
     ) {
         Icon(
             imageVector = if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-            contentDescription = if (expanded) "Show less" else "Show more",
+            contentDescription = if (expanded) "收起" else "展开更多",
             tint = LocalIslandPalette.current.text,
             modifier = Modifier.size(16.dp)
         )

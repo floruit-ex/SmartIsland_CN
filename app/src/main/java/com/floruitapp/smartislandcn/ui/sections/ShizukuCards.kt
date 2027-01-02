@@ -247,10 +247,10 @@ private fun RepairAccessibilityButton(
                         val result = ShizukuManager.repairAccessibility(context)
                         isRepairingAccessibility = false
                         result.onSuccess {
-                            context.showToast("Accessibility service repaired via Shizuku!")
+                            context.showToast("已通过 Shizuku 修复无障碍服务！")
                             onRefreshPermissions()
                         }.onFailure { err ->
-                            context.showToast("Repair failed: ${err.localizedMessage ?: "Unknown error"}", long = true)
+                            context.showToast("修复失败：${err.localizedMessage ?: "未知错误"}", long = true)
                         }
                     }
                 }
@@ -260,7 +260,7 @@ private fun RepairAccessibilityButton(
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
     ) {
         Text(
-            text = if (isRepairingAccessibility) "Repairing Accessibility..." else "Repair Accessibility (Shizuku)",
+            text = if (isRepairingAccessibility) "正在修复无障碍服务…" else "通过 Shizuku 修复无障碍服务",
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold
         )

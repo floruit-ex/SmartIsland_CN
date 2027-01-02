@@ -117,24 +117,24 @@ internal class EventColorRow(val label: String, val icon: ImageVector, val event
  */
 private val EVENT_ROWS_BY_GROUP: Map<String, List<EventColorRow>> = mapOf(
     "battery" to listOf(
-        EventColorRow("Charging", Icons.Rounded.BatteryChargingFull, listOf(IslandEvent.PLUGGED_IN, IslandEvent.FULLY_CHARGED)),
-        EventColorRow("Unplugged", Icons.Rounded.PowerOff, listOf(IslandEvent.PLUGGED_OUT)),
-        EventColorRow("Low battery", Icons.Rounded.BatteryAlert, listOf(IslandEvent.LOW_BATTERY)),
-        EventColorRow("Battery saver", Icons.Rounded.BatterySaver, listOf(IslandEvent.BATTERY_SAVER))
+        EventColorRow("充电中", Icons.Rounded.BatteryChargingFull, listOf(IslandEvent.PLUGGED_IN, IslandEvent.FULLY_CHARGED)),
+        EventColorRow("已拔出电源", Icons.Rounded.PowerOff, listOf(IslandEvent.PLUGGED_OUT)),
+        EventColorRow("电量低", Icons.Rounded.BatteryAlert, listOf(IslandEvent.LOW_BATTERY)),
+        EventColorRow("省电模式", Icons.Rounded.BatterySaver, listOf(IslandEvent.BATTERY_SAVER))
     ),
     "bluetooth" to listOf(
-        EventColorRow("Wi-Fi & VPN", Icons.Rounded.Wifi, listOf(IslandEvent.WIFI, IslandEvent.VPN)),
-        EventColorRow("Wi-Fi & VPN lost", Icons.Rounded.WifiOff, listOf(IslandEvent.WIFI_DISCONNECTED, IslandEvent.VPN_DISCONNECTED)),
-        EventColorRow("USB in", Icons.Rounded.Usb, listOf(IslandEvent.USB_CONNECTED)),
-        EventColorRow("USB out", Icons.Rounded.Usb, listOf(IslandEvent.USB_DISCONNECTED)),
-        EventColorRow("Headphone in", Icons.Rounded.Headphones, listOf(IslandEvent.HEADPHONES_CONNECTED)),
-        EventColorRow("Headphone out", Icons.Rounded.Headphones, listOf(IslandEvent.HEADPHONES_DISCONNECTED)),
-        EventColorRow("Airplane mode", Icons.Rounded.AirplanemodeActive, listOf(IslandEvent.AIRPLANE_MODE)),
-        EventColorRow("Ring", Icons.Rounded.NotificationsActive, listOf(IslandEvent.RING)),
-        EventColorRow("Vibrate", Icons.Rounded.Vibration, listOf(IslandEvent.VIBRATE)),
-        EventColorRow("Silent", Icons.Rounded.VolumeOff, listOf(IslandEvent.SILENT)),
-        EventColorRow("Do Not Disturb", Icons.Rounded.DoNotDisturbOn, listOf(IslandEvent.DND)),
-        EventColorRow("Modes", Icons.Rounded.Bedtime, listOf(IslandEvent.MODE))
+        EventColorRow("Wi-Fi 和 VPN", Icons.Rounded.Wifi, listOf(IslandEvent.WIFI, IslandEvent.VPN)),
+        EventColorRow("Wi-Fi 和 VPN 断开", Icons.Rounded.WifiOff, listOf(IslandEvent.WIFI_DISCONNECTED, IslandEvent.VPN_DISCONNECTED)),
+        EventColorRow("USB 已连接", Icons.Rounded.Usb, listOf(IslandEvent.USB_CONNECTED)),
+        EventColorRow("USB 已断开", Icons.Rounded.Usb, listOf(IslandEvent.USB_DISCONNECTED)),
+        EventColorRow("耳机已连接", Icons.Rounded.Headphones, listOf(IslandEvent.HEADPHONES_CONNECTED)),
+        EventColorRow("耳机已断开", Icons.Rounded.Headphones, listOf(IslandEvent.HEADPHONES_DISCONNECTED)),
+        EventColorRow("飞行模式", Icons.Rounded.AirplanemodeActive, listOf(IslandEvent.AIRPLANE_MODE)),
+        EventColorRow("响铃", Icons.Rounded.NotificationsActive, listOf(IslandEvent.RING)),
+        EventColorRow("振动", Icons.Rounded.Vibration, listOf(IslandEvent.VIBRATE)),
+        EventColorRow("静音", Icons.Rounded.VolumeOff, listOf(IslandEvent.SILENT)),
+        EventColorRow("勿扰模式", Icons.Rounded.DoNotDisturbOn, listOf(IslandEvent.DND)),
+        EventColorRow("模式", Icons.Rounded.Bedtime, listOf(IslandEvent.MODE))
     )
 )
 
@@ -143,8 +143,8 @@ internal fun eventRowsOf(groupId: String): List<EventColorRow> = EVENT_ROWS_BY_G
 
 /** Events with no group row of their own to sit under: listed after the groups, not indented. */
 internal val OTHER_EVENT_ROWS: List<EventColorRow> = listOf(
-    EventColorRow("Delete", Icons.Rounded.Delete, listOf(IslandEvent.FILE_DELETE)),
-    EventColorRow("Face ID", Icons.Rounded.Face, listOf(IslandEvent.FACE_UNLOCK))
+    EventColorRow("删除文件", Icons.Rounded.Delete, listOf(IslandEvent.FILE_DELETE)),
+    EventColorRow("人脸解锁", Icons.Rounded.Face, listOf(IslandEvent.FACE_UNLOCK))
 )
 
 internal fun EventColorRow.shownColor(settings: SmartIslandSettings): Long = eventShownColor(events.first(), settings)

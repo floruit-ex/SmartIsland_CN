@@ -63,7 +63,7 @@ internal fun BluetoothRingExpanded(
     val context = LocalContext.current
     val palette = LocalIslandPalette.current
     val accent = Color(settings.bluetoothColor)
-    val deviceName = notification?.title?.ifBlank { null } ?: "Bluetooth device"
+    val deviceName = notification?.title?.ifBlank { null } ?: "蓝牙设备"
     val showBattery = settings.showBluetoothBattery && batteryLevel != null
 
     var turnedOff by remember(notification?.key) { mutableStateOf(false) }
@@ -116,9 +116,9 @@ internal fun BluetoothRingExpanded(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = when {
-                    turnedOff -> "Off"
+                    turnedOff -> "已关闭"
                     showBattery -> "$batteryLevel%"
-                    else -> "On"
+                    else -> "已开启"
                 },
                 color = numberColor,
                 fontSize = 30.sp,
@@ -127,7 +127,7 @@ internal fun BluetoothRingExpanded(
                 softWrap = false
             )
             Text(
-                text = if (turnedOff) "Bluetooth turned off" else deviceName,
+                text = if (turnedOff) "蓝牙已关闭" else deviceName,
                 color = palette.textSecondary,
                 fontSize = 13.sp,
                 lineHeight = 16.sp,

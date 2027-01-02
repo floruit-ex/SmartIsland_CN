@@ -104,7 +104,7 @@ fun IncomingCallExpanded(
             Text(
                 text = notification?.title?.takeIf { it.isNotBlank() }
                     ?: notification?.text?.takeIf { it.isNotBlank() }
-                    ?: if (isRinging) stringResource(R.string.demo_incoming_call) else "Active call",
+                    ?: if (isRinging) stringResource(R.string.demo_incoming_call) else "通话中",
                 color = LocalIslandPalette.current.text,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,

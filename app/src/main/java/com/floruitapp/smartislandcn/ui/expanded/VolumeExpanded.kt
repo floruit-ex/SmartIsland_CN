@@ -197,7 +197,7 @@ internal fun VolumeExpanded(
                     maxLines = 1
                 )
                 Text(
-                    text = if (currentMuted) "Muted" else "$currentLevel / $currentMax",
+                    text = if (currentMuted) "已静音" else "$currentLevel / $currentMax",
                     color = palette.textMuted,
                     fontSize = 11.sp,
                     maxLines = 1
@@ -226,7 +226,7 @@ internal fun VolumeExpanded(
         ) {
             VolumeStepButton(
                 icon = Icons.Rounded.Remove,
-                description = "Volume down",
+                description = "降低音量",
                 palette = palette
             ) {
                 val lowerBound = minLevel.coerceIn(0, currentMax)
@@ -267,7 +267,7 @@ internal fun VolumeExpanded(
 
             VolumeStepButton(
                 icon = Icons.Rounded.Add,
-                description = "Volume up",
+                description = "提高音量",
                 palette = palette
             ) {
                 val target = (currentLevel + 1).coerceAtMost(currentMax)

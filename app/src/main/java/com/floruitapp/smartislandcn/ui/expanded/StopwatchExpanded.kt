@@ -262,7 +262,7 @@ private fun MiuiStopwatchButtons(
     val context = LocalContext.current
     RingGlanceButton(
         glyph = Icons.Rounded.Flag,
-        description = "Lap",
+        description = "计次",
         onClick = {
             // Clock does not record laps while the stopwatch is paused
             if (!isPaused) {
@@ -276,7 +276,7 @@ private fun MiuiStopwatchButtons(
     )
     RingGlanceButton(
         glyph = if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-        description = if (isPaused) "Resume" else "Pause",
+        description = if (isPaused) "继续" else "暂停",
         onClick = {
             val currentNotification = notification
             val action = pauseAction
@@ -291,7 +291,7 @@ private fun MiuiStopwatchButtons(
     )
     RingGlanceButton(
         glyph = Icons.Rounded.Refresh,
-        description = "Reset",
+        description = "重置",
         onClick = {
             if (resetAction?.pendingIntent != null && notification != null) {
                 triggerAction(context, notification.packageName, resetAction.pendingIntent, resetAction.title,

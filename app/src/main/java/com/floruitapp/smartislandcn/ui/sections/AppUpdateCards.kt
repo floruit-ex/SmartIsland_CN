@@ -156,7 +156,7 @@ private fun UpdateStatusRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            SettingsDescription("Update Status")
+            SettingsDescription("更新状态")
             UpdateStatusText(updateStatus = updateStatus)
         }
 
@@ -236,7 +236,7 @@ private fun UpdateStatusText(updateStatus: UpdateCheckStatus) {
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp)
                 )
-                SettingsDescription("Offline Mode (Network Checks Disabled)")
+                SettingsDescription("离线模式（已关闭网络检查）")
             }
         }
         is UpdateCheckStatus.Error -> {
@@ -324,7 +324,7 @@ private fun NewVersionBanner(
                     color = MaterialTheme.colorScheme.primary
                 )
                 if (updateStatus.release.publishedAt.isNotBlank()) {
-                    HintText("Released ${updateStatus.release.publishedAt.take(10)}")
+                    HintText("发布于 ${updateStatus.release.publishedAt.take(10)}")
                 }
             }
 

@@ -86,11 +86,11 @@ fun UpdatesAndDownloadsSection(
                 if (newestRelease != null && newestRelease.isNewer) {
                     updateStatus = UpdateCheckStatus.UpdateAvailable(newestRelease)
                 } else {
-                    val tagName = newestRelease?.tagName ?: "v$currentVersion"
+                    val tagName = newestRelease?.tagName ?: "版本 $currentVersion"
                     updateStatus = UpdateCheckStatus.UpToDate(tagName)
                 }
             }.onFailure { err ->
-                updateStatus = UpdateCheckStatus.Error(err.localizedMessage ?: "Failed to connect to GitHub")
+                updateStatus = UpdateCheckStatus.Error(err.localizedMessage ?: "连接 GitHub 失败")
             }
         }
     }
@@ -137,7 +137,7 @@ fun UpdatesAndDownloadsSection(
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl))
                 runCatchingLogged(TAG, "Failed to open APK URL") {
                     context.startActivity(intent)
-                } ?: context.showToast("Cannot open download link")
+                } ?: context.showToast("无法打开下载链接")
             }
         )
 
@@ -145,7 +145,7 @@ fun UpdatesAndDownloadsSection(
             contributors = contributors,
             onContributeClick = {
                 val intent = Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://github.com/floruit-ex/SmartIsland_CN/blob/main/CONTRIBUTING.md"))
+                    Uri.parse("https://github.com/floruit-ex/SmartIsland_CN/blob/master/CONTRIBUTING.md"))
                 runCatchingLogged(TAG, "Failed to open Contributing link") {
                     context.startActivity(intent)
                 }

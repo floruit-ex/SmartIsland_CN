@@ -130,7 +130,7 @@ private fun AboutRepoCard(
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column {
                 SettingsGroupTitle("Smart Island CN")
-                SettingsDescription("Version $currentVersion")
+                SettingsDescription("版本 $currentVersion")
             }
 
             FlowRow(
@@ -140,31 +140,31 @@ private fun AboutRepoCard(
             ) {
                 RepoBadge(
                     icon = Icons.Rounded.Star,
-                    label = "Stars",
+                    label = "星标",
                     value = repoStats?.stars?.toString() ?: "—",
                     tint = MaterialTheme.colorScheme.primary,
                     onClick = { context.startActivity(viewIntent("https://github.com/floruit-ex/SmartIsland_CN")) }
                 )
                 RepoBadge(
                     icon = Icons.Rounded.ForkRight,
-                    label = "Forks",
+                    label = "分支",
                     value = repoStats?.forks?.toString() ?: "—",
                     tint = MaterialTheme.colorScheme.primary,
                     onClick = { context.startActivity(viewIntent("https://github.com/floruit-ex/SmartIsland_CN/fork")) }
                 )
                 RepoBadge(
                     icon = Icons.Rounded.BugReport,
-                    label = "Issues",
+                    label = "问题反馈",
                     value = repoStats?.openIssues?.toString() ?: "—",
                     tint = MaterialTheme.colorScheme.primary,
                     onClick = { context.startActivity(viewIntent("https://github.com/floruit-ex/SmartIsland_CN/issues")) }
                 )
                 RepoBadge(
                     icon = Icons.Rounded.Description,
-                    label = "License",
+                    label = "许可证",
                     value = repoStats?.licenseName ?: "GPL-3.0",
                     tint = MaterialTheme.colorScheme.primary,
-                    onClick = { context.startActivity(viewIntent("https://github.com/floruit-ex/SmartIsland_CN/blob/main/LICENSE")) }
+                    onClick = { context.startActivity(viewIntent("https://github.com/floruit-ex/SmartIsland_CN/blob/master/LICENSE")) }
                 )
             }
         }
@@ -244,7 +244,7 @@ private fun AboutLinksCard(
                 label = stringResource(R.string.privacy_policy_title),
                 subtitle = stringResource(R.string.privacy_policy_desc),
                 icon = Icons.Rounded.Lock,
-                onClick = { openLink(context, "https://github.com/floruit-ex/SmartIsland_CN/blob/main/PRIVACY.md", "Failed to open Privacy Policy") }
+                onClick = { openLink(context, "https://github.com/floruit-ex/SmartIsland_CN/blob/master/PRIVACY.md", "无法打开隐私政策") }
             )
             SettingsDivider(alpha = 0.25f)
 
@@ -253,7 +253,7 @@ private fun AboutLinksCard(
                 subtitle = stringResource(R.string.license_title),
                 infoDescription = null,
                 icon = Icons.Rounded.Description,
-                onClick = { openLink(context, "https://github.com/floruit-ex/SmartIsland_CN/blob/main/TERMS.md", "Failed to open Terms of Use") }
+                onClick = { openLink(context, "https://github.com/floruit-ex/SmartIsland_CN/blob/master/TERMS.md", "无法打开使用条款") }
             )
             SettingsDivider(alpha = 0.25f)
 
@@ -262,7 +262,7 @@ private fun AboutLinksCard(
                 subtitle = stringResource(R.string.star_on_github),
                 infoDescription = null,
                 icon = Icons.Rounded.Code,
-                onClick = { openLink(context, "https://github.com/floruit-ex/SmartIsland_CN", "Failed to open Open Source link") }
+                onClick = { openLink(context, "https://github.com/floruit-ex/SmartIsland_CN", "无法打开开源项目页面") }
             )
         }
     }
@@ -301,7 +301,7 @@ private fun DeveloperContactCard(context: Context) {
                 ContactButton(
                     icon = { Icon(Icons.Rounded.Code, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface) },
                     label = "GitHub",
-                    onClick = { openLink(context, "https://github.com/floruit-ex/SmartIsland_CN", "Failed to open GitHub repository") },
+                    onClick = { openLink(context, "https://github.com/floruit-ex/SmartIsland_CN", "无法打开 GitHub 仓库") },
                     modifier = Modifier.weight(1f)
                 )
             }

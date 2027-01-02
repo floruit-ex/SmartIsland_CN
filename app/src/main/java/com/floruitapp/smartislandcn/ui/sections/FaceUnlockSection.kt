@@ -82,7 +82,7 @@ fun FaceUnlockSection(
                         ?.use { it.write(text.toByteArray(Charsets.UTF_8)) } != null
                 }
             }
-            context.showToast(if (ok) "Capture saved" else "Saving failed", long = true)
+            context.showToast(if (ok) "采集已保存" else "保存失败", long = true)
         }
     }
 
@@ -245,7 +245,7 @@ private fun StartCaptureButton(
         enabled = !busy,
         onClick = {
             if (!ShizukuManager.hasPermission()) {
-                status = "Shizuku is not running or not allowed for Smart Island CN."
+                status = "Shizuku 未运行，或尚未授权给本应用。"
                 return@Button
             }
             busy = true
@@ -257,7 +257,7 @@ private fun StartCaptureButton(
                 if (result.isSuccess) {
                     capturing = true
                     captureText = null
-                    status = "Recording. Unlock with your face now, then come back."
+                    status = "正在记录。现在请用人脸解锁，然后返回此页面。"
                 } else {
                     status = "Could not start: ${result.exceptionOrNull()?.localizedMessage ?: "shell error"}"
                 }

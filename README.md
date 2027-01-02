@@ -22,9 +22,9 @@
 
 本仓库是 [Animesh Gupta 的 SmartIsland](https://github.com/agupta07505/SmartIsland) 的**中文翻译优化版**：
 
-- 界面文案全部重译为自然的简体中文（非机翻）
-- 提取了上游散落在代码里的硬编码英文文案，统一接入字符串资源
-- 仅保留简体中文与英文基线，不含其他语言
+- 界面与说明文案全部重译为自然的简体中文（直接替换原文案，不是机翻）
+- 提取了上游散落在代码里的硬编码英文文案并中文化
+- 仅简体中文，不含其他任何语言
 - 应用 UI 全量采用标准 Material 3 组件与配色（Material You 动态取色）
 - 应用名：Smart Island CN；包名：`com.floruitapp.smartislandcn`
 

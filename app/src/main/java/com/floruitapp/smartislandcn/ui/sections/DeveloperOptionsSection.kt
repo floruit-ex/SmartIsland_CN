@@ -150,7 +150,7 @@ fun DeveloperOptionsSection(
         val emulateFoldable by FoldDetector.emulationFlow(context).collectAsStateWithLifecycle()
         DevToggleCard(
             title = stringResource(R.string.label_preview_foldable),
-            description = "Show foldable screen tabs in the Layout tab for testing.",
+            description = "在布局页显示折叠屏标签以便测试。",
             checked = emulateFoldable,
             onCheckedChange = { FoldDetector.setEmulating(context, it) }
         )
@@ -406,7 +406,7 @@ private fun ShareCopyRow(settings: SmartIslandSettings, scope: CoroutineScope) {
             onClick = {
                 scope.withDiagnosticReport(context, settings) { report ->
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    clipboard.setPrimaryClip(ClipData.newPlainText("Smart Island CN Diagnostic Logs", report))
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Smart Island CN 诊断日志", report))
                     context.showToast(context.getString(R.string.toast_logs_copied))
                 }
             }
@@ -477,28 +477,28 @@ private fun SystemSnapshotCard(settings: SmartIslandSettings) {
             SettingsDivider()
 
             DiagnosticItem(
-                label = "Device",
+                label = "设备",
                 value = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL} (Android ${Build.VERSION.RELEASE}, API ${Build.VERSION.SDK_INT})"
             )
             DiagnosticItem(
-                label = "App Build",
+                label = "应用构建版本",
                 value = "v${BuildConfig.VERSION_NAME} (${BuildConfig.BUILD_TYPE})"
             )
             DiagnosticItem(
-                label = "OEM Rules",
+                label = "厂商适配规则",
                 value = OemDeviceRules.detectCurrentDevice().name
             )
             DiagnosticItem(
-                label = "Overlay Permission",
-                value = if (Settings.canDrawOverlays(context)) "Granted" else "Denied"
+                label = "悬浮窗权限",
+                value = if (Settings.canDrawOverlays(context)) "已授予" else "未授予"
             )
             DiagnosticItem(
-                label = "Shizuku Status",
+                label = "Shizuku 状态",
                 value = if (ShizukuManager.isBinderAvailable()
-                    && ShizukuManager.hasPermission()) "Authorized" else "Not Connected"
+                    && ShizukuManager.hasPermission()) "已授权" else "未连接"
             )
             DiagnosticItem(
-                label = "Island Geometry",
+                label = "小岛尺寸与位置",
                 value = "${settings.width.toInt()}x${settings.height.toInt()}dp (Y: ${settings.yOffset.toInt()}dp, R: ${settings.cornerRadius.toInt()}dp, Opacity: ${(settings.opacity * 100).toInt()}%)"
             )
         }

@@ -121,7 +121,7 @@ fun BatteryExpanded(
         BatteryVisual.Low -> stringResource(R.string.expanded_battery_low)
         BatteryVisual.PluggedIn -> stringResource(R.string.expanded_battery_charging)
         BatteryVisual.PluggedOut -> stringResource(R.string.label_unplugged)
-        BatteryVisual.Full -> "Fully Charged"
+        BatteryVisual.Full -> "已充满"
     }
     val icon: ImageVector = when (visual) {
         BatteryVisual.Low -> Icons.Rounded.BatteryAlert
@@ -201,15 +201,15 @@ private fun rememberLiveBattery(context: Context): IdleWidgetData {
 private fun rememberBatteryTimeText(context: Context, pct: Float, visual: BatteryVisual): String {
     val timeText = remember(pct, visual) {
         if (visual == BatteryVisual.PluggedIn) {
-            "Charger connected"
+            "正在充电"
         } else if (visual == BatteryVisual.PluggedOut) {
-            "Running on battery"
+            "正在使用电池"
         } else if (visual == BatteryVisual.Full) {
-            "Battery full"
+            "电量已充满"
         } else if (visual == BatteryVisual.Saver) {
-            "Power Saver active"
+            "省电模式已开启"
         } else if (visual == BatteryVisual.Low) {
-            "Connect charger"
+            "请连接充电器"
         } else {
             val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
             val remainingMs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -223,12 +223,12 @@ private fun rememberBatteryTimeText(context: Context, pct: Float, visual: Batter
                 val totalMins = remainingMs / 60000L
                 val h = totalMins / 60L
                 val m = totalMins % 60L
-                if (h > 0) "${h} h ${m} m until full" else "${m} m until full"
+                if (h > 0) "还需 ${h} 小时 ${m} 分钟充满" else "还需 ${m} 分钟充满"
             } else {
                 val totalMins = ((100f - pct) * 1.5f).toInt()
                 val h = totalMins / 60
                 val m = totalMins % 60
-                if (h > 0) "${h} h ${m} m until full" else "${m} m until full"
+                if (h > 0) "还需 ${h} 小时 ${m} 分钟充满" else "还需 ${m} 分钟充满"
             }
         }
     }

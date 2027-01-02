@@ -328,7 +328,7 @@ internal fun MediaPlayPauseButton(
     ) {
         Icon(
             imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-            contentDescription = if (isPlaying) "Pause" else "Play",
+            contentDescription = if (isPlaying) "暂停" else "播放",
             tint = shade.onContainer,
             modifier = Modifier.size(28.dp)
         )

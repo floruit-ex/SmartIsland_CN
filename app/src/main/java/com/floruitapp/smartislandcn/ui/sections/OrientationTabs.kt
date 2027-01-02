@@ -21,12 +21,12 @@ import com.floruitapp.smartislandcn.ui.components.SegmentedOptionBar
 import com.floruitapp.smartislandcn.util.FoldDetector
 
 enum class LayoutMode(val label: String, val posture: FoldPosture?, val landscape: Boolean) {
-    Portrait("Portrait", null, false),
-    Landscape("Landscape", null, true),
-    FoldedPortrait("Folded portrait", FoldPosture.FoldedPortrait, false),
-    FoldedLandscape("Folded landscape", FoldPosture.FoldedLandscape, true),
-    UnfoldedPortrait("Unfolded portrait", FoldPosture.UnfoldedPortrait, false),
-    UnfoldedLandscape("Unfolded landscape", FoldPosture.UnfoldedLandscape, true);
+    Portrait("竖屏", null, false),
+    Landscape("横屏", null, true),
+    FoldedPortrait("折叠竖屏", FoldPosture.FoldedPortrait, false),
+    FoldedLandscape("折叠横屏", FoldPosture.FoldedLandscape, true),
+    UnfoldedPortrait("展开竖屏", FoldPosture.UnfoldedPortrait, false),
+    UnfoldedLandscape("展开横屏", FoldPosture.UnfoldedLandscape, true);
 
     companion object {
         val Normal: List<LayoutMode> = listOf(Portrait, Landscape)

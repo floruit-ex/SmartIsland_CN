@@ -171,7 +171,7 @@ private fun RowScope.HotspotLabels(
     val palette = LocalIslandPalette.current
     Column(modifier = Modifier.weight(1f)) {
         Text(
-            text = if (turnedOff) "Hotspot off" else stringResource(R.string.demo_hotspot_on_title),
+            text = if (turnedOff) "热点已关闭" else stringResource(R.string.demo_hotspot_on_title),
             color = labelColor,
             fontSize = 12.sp,
             lineHeight = 14.sp,
@@ -179,7 +179,7 @@ private fun RowScope.HotspotLabels(
             maxLines = 1
         )
         Text(
-            text = if (turnedOff) "Turned off" else deviceCountText,
+            text = if (turnedOff) "已关闭" else deviceCountText,
             color = palette.text,
             fontSize = 20.sp,
             lineHeight = 24.sp,
@@ -252,7 +252,7 @@ private fun HotspotActionRow(
         if (powerAction != null && !turnedOff) {
             PillButton(
                 glyph = Icons.Rounded.PowerSettingsNew,
-                label = "Turn off",
+                label = "关闭",
                 description = powerAction.title,
                 fill = accentColor,
                 content = Color(0xFF1A1000),
@@ -266,8 +266,8 @@ private fun HotspotActionRow(
         if (powerAction == null && ownCard && !turnedOff) {
             PillButton(
                 glyph = Icons.Rounded.PowerSettingsNew,
-                label = "Turn off",
-                description = "Turn off hotspot",
+                label = "关闭",
+                description = "关闭热点",
                 fill = accentColor,
                 content = Color(0xFF1A1000),
                 modifier = Modifier.weight(1f),
@@ -279,8 +279,8 @@ private fun HotspotActionRow(
         }
         PillButton(
             glyph = Icons.Rounded.Settings,
-            label = "Settings",
-            description = "Hotspot settings",
+            label = "设置",
+            description = "热点设置",
             fill = palette.tint(0.2f),
             content = palette.text,
             modifier = Modifier.weight(1f),

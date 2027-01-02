@@ -28,8 +28,8 @@ fun AudioRecordingExpanded(
         bottomPadding = bottomPadding,
         onCollapse = onCollapse,
         accent = Color(settings.screenRecordingColor),
-        defaultTitle = "Audio recording",
-        statusLabel = "Audio recording",
+        defaultTitle = "录音",
+        statusLabel = "录音",
         leadingIcon = Icons.Rounded.Mic
     )
 }

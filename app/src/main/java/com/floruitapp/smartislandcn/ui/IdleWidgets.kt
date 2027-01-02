@@ -175,7 +175,7 @@ private fun PauseToggle(paused: Boolean, onClick: () -> Unit) {
     ) {
         Icon(
             imageVector = if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-            contentDescription = if (paused) "Resume widget switching" else "Pause widget switching",
+            contentDescription = if (paused) "继续切换小组件" else "暂停切换小组件",
             tint = Color.White,
             modifier = Modifier.size(18.dp)
         )

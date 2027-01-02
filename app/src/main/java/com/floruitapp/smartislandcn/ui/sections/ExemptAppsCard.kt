@@ -68,9 +68,9 @@ fun ExemptAppsCard(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = if (landscape) {
-                "Smart Island CN stays hidden in landscape while any selected app is open."
+                "选中的应用打开时，Smart Island CN 在横屏下保持隐藏。"
             } else {
-                "While any selected app is open, Smart Island CN either hides completely (no pop-ups or swipes) or stays visible as an inactive pill."
+                "选中的应用打开时，Smart Island CN 可完全隐藏（不弹出、不响应滑动），也可保持显示为未激活的小岛。"
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant

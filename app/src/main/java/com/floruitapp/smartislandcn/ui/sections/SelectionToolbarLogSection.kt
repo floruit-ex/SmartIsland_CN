@@ -62,7 +62,7 @@ fun SelectionToolbarLogSection() {
                 ?: error("no output stream")
         }
         context.showToast(
-            if (ok.isSuccess) "Log exported" else "Export failed: ${ok.exceptionOrNull()?.localizedMessage}",
+            if (ok.isSuccess) "日志已导出" else "导出失败：${ok.exceptionOrNull()?.localizedMessage}",
             long = true
         )
     }
@@ -83,7 +83,7 @@ fun SelectionToolbarLogSection() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = "${lines.size} lines",
+                text = "${lines.size} 行",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -102,7 +102,7 @@ fun SelectionToolbarLogSection() {
                 Button(onClick = {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                     clipboard?.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.label_selection_log_title), SelectionToolbarLog.asText()))
-                    context.showToast("Log copied")
+                    context.showToast("日志已复制")
                 }) { Text(stringResource(R.string.action_copy)) }
                 OutlinedButton(onClick = {
                     val stamp = fileTimestamp()

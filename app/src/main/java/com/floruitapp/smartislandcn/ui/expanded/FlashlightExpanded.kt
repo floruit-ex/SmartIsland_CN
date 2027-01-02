@@ -183,20 +183,20 @@ private fun TorchHeader(state: TorchCardState, beamColor: Color) {
 }
 
 private fun chipText(chip: TorchChip): String = when (chip) {
-    TorchChip.Off -> "Off"
-    TorchChip.On -> "On"
-    is TorchChip.OnAtLevel -> "On · Level ${chip.level}/${chip.max}"
+    TorchChip.Off -> "已关闭"
+    TorchChip.On -> "已开启"
+    is TorchChip.OnAtLevel -> "亮度 ${chip.level}/${chip.max}"
     TorchChip.Sos -> "SOS"
-    is TorchChip.Strobe -> "Strobe · ${chip.hz} Hz"
-    TorchChip.StrobePaused -> "Strobe · paused"
+    is TorchChip.Strobe -> "频闪 · ${chip.hz} 赫兹"
+    TorchChip.StrobePaused -> "频闪已暂停"
 }
 
 private fun hintText(hint: TorchHint): String = when (hint) {
-    TorchHint.TapToTurnOn -> "Tap the light to turn it on"
-    TorchHint.TapToStop -> "Tap the light to stop"
-    TorchHint.DragBeam -> "Drag along the beam to set brightness"
-    TorchHint.NoBrightnessSteps -> "This phone has no brightness steps"
-    TorchHint.OtherApp -> "Another app is running this"
+    TorchHint.TapToTurnOn -> "点按手电筒图标开启"
+    TorchHint.TapToStop -> "点按手电筒图标停止"
+    TorchHint.DragBeam -> "沿光束上下拖动调节亮度"
+    TorchHint.NoBrightnessSteps -> "此设备不支持调节亮度"
+    TorchHint.OtherApp -> "其他应用正在使用手电筒"
 }
 
 /** The beam with its brightness ticks, and the light icon that is the power button. */
@@ -208,15 +208,15 @@ private fun Stage(state: TorchCardState, beamColor: Color, modifier: Modifier) {
         val iconColor by animateColorAsState(if (state.active) beamColor else palette.textMuted, tween(60), label = "torchIcon")
         Icon(
             Icons.Rounded.FlashlightOn,
-            contentDescription = null,
+            contentDescription = stringResource(R.string.cd_flashlight),
             tint = iconColor,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .offset(y = POWER_OVERLAP)
                 .size(POWER_SIZE)
                 // Answers the touch itself (a press scale) instead of only after the finger lifts and the colour fades
+                .bounceClick { TorchController.powerTap() }
                 .semantics {
-                    contentDescription = powerDesc
                     role = Role.Button
                     onClick { TorchController.powerTap(); true }
                 }
@@ -227,7 +227,6 @@ private fun Stage(state: TorchCardState, beamColor: Color, modifier: Modifier) {
 /** Dragging along the beam sets the brightness while the torch is steadily on and the phone has steps. */
 @Composable
 private fun BeamZone(state: TorchCardState, beamColor: Color, modifier: Modifier) {
-    val powerDesc = stringResource(R.string.cd_flashlight)
     val brightnessDesc = stringResource(R.string.cd_brightness)
     val palette = LocalIslandPalette.current
     val canAdjust by rememberUpdatedState(state.canAdjust)
@@ -440,7 +439,7 @@ private fun StrobeControls(state: TorchCardState, beamColor: Color) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Top) {
             Icon(Icons.Rounded.Warning, null, tint = WARN, modifier = Modifier.padding(top = 1.dp).size(15.dp))
             Text(
-                "Flashing between 3 and 30 times a second can trigger seizures in people with photosensitive epilepsy.",
+                "每秒闪烁 3 至 30 次可能诱发光敏性癫痫发作。",
                 color = palette.textMuted, fontSize = 11.sp, lineHeight = 15.sp
             )
         }
@@ -449,12 +448,12 @@ private fun StrobeControls(state: TorchCardState, beamColor: Color) {
 
 private fun strobeNote(state: TorchCardState): String {
     val tail = when {
-        state.hz <= 10 -> "Smooth on every phone."
-        state.hz <= TorchCardState.RELIABLE_HZ -> "Smooth on most phones."
-        else -> "Extended range: some phones skip flashes above ${TorchCardState.RELIABLE_HZ} Hz."
+        state.hz <= 10 -> "各机型通常都能稳定闪烁。"
+        state.hz <= TorchCardState.RELIABLE_HZ -> "多数机型可稳定闪烁。"
+        else -> "超过 ${TorchCardState.RELIABLE_HZ} 赫兹时，部分机型可能漏闪。"
     }
-    val start = if (state.pattern == TorchPattern.Strobe) "" else " Tap the light to start."
-    return "${TorchCardState.cycleMs(state.hz)} ms per cycle. $tail$start"
+    val start = if (state.pattern == TorchPattern.Strobe) "" else "点按手电筒图标开始。"
+    return "每个周期 ${TorchCardState.cycleMs(state.hz)} 毫秒。$tail$start"
 }
 
 /** The 1 to 30 Hz track: a plain zone up to 20 Hz, a hatched warning zone above, the fill, the thumb and the labels. */
@@ -544,13 +543,13 @@ private fun StrobeGate(beamColor: Color, modifier: Modifier) {
             Text(stringResource(R.string.label_flashing_light_warning), color = palette.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         }
         Text(
-            "Strobe flashes the light up to 30 times a second. This can trigger seizures in people with photosensitive epilepsy. Start only if it is safe for everyone nearby.",
+            "频闪模式每秒最多闪烁 30 次，可能诱发光敏性癫痫发作。请确认周围所有人都安全后再开启。",
             color = palette.textSecondary, fontSize = 12.sp, lineHeight = 16.sp,
             modifier = Modifier.padding(vertical = 8.dp)
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GateButton(stringResource(R.string.cd_cancel), false, beamColor, Modifier.weight(1f)) { TorchController.gateCancel() }
-            GateButton("Start strobe", true, beamColor, Modifier.weight(1f)) { TorchController.gateAccept() }
+            GateButton("开始频闪", true, beamColor, Modifier.weight(1f)) { TorchController.gateAccept() }
         }
     }
 }

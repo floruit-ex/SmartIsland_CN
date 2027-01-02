@@ -52,14 +52,14 @@ class LayoutModeTest {
 class StatusBarHideSectionTest {
     @Test
     fun statusBarStateLabel() {
-        assertEquals("Off", statusBarStateLabel(false, ShizukuReadiness.Ready, Status.Applied))
-        assertEquals("Needs Shizuku", statusBarStateLabel(true, ShizukuReadiness.NotRunning, Status.Off))
-        assertEquals("Needs Shizuku", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.ShizukuLost))
-        assertEquals("Hidden", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.Applied))
-        assertEquals("Failed", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.Failed))
-        assertEquals("Applying…", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.Off))
-        assertEquals("Standby", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.Off, dynamic = true))
-        assertEquals("Hidden", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.Applied, dynamic = true))
+        assertEquals("关闭", statusBarStateLabel(false, ShizukuReadiness.Ready, Status.Applied))
+        assertEquals("需要 Shizuku", statusBarStateLabel(true, ShizukuReadiness.NotRunning, Status.Off))
+        assertEquals("需要 Shizuku", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.ShizukuLost))
+        assertEquals("已隐藏", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.Applied))
+        assertEquals("失败", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.Failed))
+        assertEquals("正在应用…", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.Off))
+        assertEquals("待机", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.Off, dynamic = true))
+        assertEquals("已隐藏", statusBarStateLabel(true, ShizukuReadiness.Ready, Status.Applied, dynamic = true))
     }
 
 

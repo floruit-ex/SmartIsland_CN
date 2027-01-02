@@ -110,7 +110,7 @@ internal fun rememberEligibleApps(): State<List<LaunchableApp>> {
                 val label = quietly {
                     val pm = context.packageManager
                     pm.getApplicationLabel(pm.getApplicationInfo(dmPackage, 0)).toString()
-                }?.takeIf { it.isNotBlank() } ?: "Download Manager"
+                }?.takeIf { it.isNotBlank() } ?: "下载管理器"
                 (apps + LaunchableApp(packageName = dmPackage, label = label))
                     .sortedBy { it.label.lowercase() }
             }

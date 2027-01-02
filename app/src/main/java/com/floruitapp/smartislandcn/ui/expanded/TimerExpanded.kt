@@ -220,7 +220,7 @@ private fun MiuiTimerButtons(
     val context = LocalContext.current
     RingGlanceButton(
         glyph = if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-        description = if (isPaused) "Resume" else "Pause",
+        description = if (isPaused) "继续" else "暂停",
         onClick = {
             val currentNotification = notification
             val action = pauseAction
