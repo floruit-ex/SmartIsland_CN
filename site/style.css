@@ -1,0 +1,56 @@
+:root {
+  color-scheme: light;
+  --bg:#f8faf7; --surface:#fff; --soft:#e4f3ee; --ink:#132d30; --muted:#506766;
+  --line:#dce6e2; --accent:#006f65; --on-accent:#fff;
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#0f191c; --surface:#172529; --soft:#193835; --ink:#ecf7f4; --muted:#b1c7c4;
+  --line:#2e4142; --accent:#78e2ce; --on-accent:#062e2d;
+}
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme]) {
+    color-scheme:dark;
+    --bg:#0f191c; --surface:#172529; --soft:#193835; --ink:#ecf7f4; --muted:#b1c7c4;
+    --line:#2e4142; --accent:#78e2ce; --on-accent:#062e2d;
+  }
+}
+*,*::before,*::after {box-sizing:border-box}
+body {margin:0; color:var(--ink); background:var(--bg)}
+[hidden] {display:none!important}
+a {color:var(--accent); text-underline-offset:.2em}
+button {font:inherit; color:inherit; cursor:pointer; border:0; background:none}
+:focus-visible {outline:3px solid var(--accent); outline-offset:4px}
+:target {scroll-margin-top:90px}
+.wrap {width:min(1160px,90%); margin-inline:auto}
+.topbar {position:sticky; top:0; z-index:20; background:var(--bg); border-bottom:1px solid var(--line)}
+@supports (backdrop-filter:blur(16px)) and (background:color-mix(in srgb,white,transparent)) {
+  .topbar {background:color-mix(in srgb,var(--bg) 88%,transparent); backdrop-filter:blur(16px)}
+}
+.bar,.bar nav,.brand,.btn {display:flex; align-items:center}
+.bar {justify-content:space-between; min-height:72px}
+.brand,.bar a,.btn {text-decoration:none; color:inherit}
+.brand {gap:10px; font-size:19px; letter-spacing:-.045em; font-weight:750; white-space:nowrap}
+.bar nav {gap:26px; font-size:15px; font-weight:550}
+.bar nav a:hover,.bar nav a[aria-current] {color:var(--accent)}
+[data-theme-toggle] {width:40px; height:40px; border-radius:50%; background:var(--surface); border:1px solid var(--line); display:grid; place-items:center; font:22px/1 system-ui}
+.btn {display:inline-flex; justify-content:center; padding:12px 22px; gap:9px; border-radius:40px; font-weight:650; background:var(--surface); border:1px solid var(--line); transition:transform .2s}
+.btn.primary {background:var(--accent); color:var(--on-accent); border-color:transparent}
+.btn:hover {transform:translateY(-2px)}
+.eyebrow {font-size:14px; letter-spacing:.08em; color:var(--accent); font-weight:700}
+@media(max-width:720px) {
+  .bar {min-height:62px}
+  .bar .wide {display:none}
+  .bar nav {gap:12px; font-size:14px}
+  .brand {gap:7px; font-size:16px}
+  .brand img {width:29px; height:29px}
+  .btn {padding:11px 17px; font-size:15px}
+}
+@media(max-width:360px) {
+  .brand {font-size:14px}
+  .bar nav {gap:6px; font-size:13px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important; transition:none!important; scroll-behavior:auto!important}
+}

@@ -18,17 +18,16 @@
 
 ---
 
-## 这是什么
+## Smart Island CN
 
-本仓库是 [Animesh Gupta 的 SmartIsland](https://github.com/agupta07505/SmartIsland) 的**中文翻译优化版**：
+[产品主页](https://floruit-ex.github.io/SmartIsland_CN/) · [使用指南](https://floruit-ex.github.io/SmartIsland_CN/#start) · [构建记录](https://github.com/floruit-ex/SmartIsland_CN/actions)
 
-- 界面与说明文案全部重译为自然的简体中文（直接替换原文案，不是机翻）
-- 提取了上游散落在代码里的硬编码英文文案并中文化
-- 仅简体中文，不含其他任何语言
-- 应用 UI 全量采用标准 Material 3 组件与配色（Material You 动态取色）
-- 应用名：Smart Island CN；包名：`com.floruitapp.smartislandcn`
+中文版主要开发者：**floruit-ex**。基于 Animesh Gupta 的 SmartIsland，提供简体中文界面。
 
-灵动岛悬浮层本身的功能、手势与动画与上游保持一致，未做行为改动。
+- 紧凑窗口使用 Material 3 底栏，宽屏横向窗口使用侧栏。
+- 「设置 → 通知与隐私」内提供 iFLY A9、A12、A12L、A13、A15 的机型选择与原生入口。A12 横屏默认顶部居中；其他型号按系统能力适配，未逐台实测。
+- 「设置 → 扩展功能」提供可选 Root 设备工具。调整全局动画前会备份，卸载前请还原。
+- 包名：`com.floruitapp.smartislandcn`。
 
 ## 功能
 
@@ -40,7 +39,7 @@
 
 ## 隐私
 
-所有数据仅在本机处理，无账号、无统计、无云端。网络请求仅为获取 GitHub 仓库更新的未认证只读查询。
+不开放第三方卡片调用接口。可选的更新、天气、歌词和 VPN 位置查询会访问相应网络服务。开启通知历史后，记录保存在本机。
 
 ## 从源码构建
 

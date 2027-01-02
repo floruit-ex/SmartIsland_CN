@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Smart Island CN 是适用于 Android 8 及以上的灵动岛应用。预览通知、媒体与计时场景，了解手势、可选 Root 工具及讯飞平板适配。">
+  <title>Smart Island CN · Android 灵动岛</title>
+  <link rel="icon" href="./logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./home.css">
+  <script src="./main.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap bar">
+      <a class="brand" href="./" aria-current="page"><img src="./logo.svg" width="34" height="34" alt="">Smart Island CN</a>
+      <nav aria-label="主导航">
+        <a class="wide" href="#features">功能</a><a class="wide" href="#privacy">隐私</a><a href="#start">使用指南</a>
+        <a class="wide" href="https://github.com/floruit-ex/SmartIsland_CN">GitHub ↗</a>
+        <button data-theme-toggle hidden></button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="headline">
+      <div class="intro">
+        <div class="compat"><span></span>Android 8+<i></i>Material 3</div>
+        <h1 id="headline"><em>Smart Island CN</em><br>你的安卓灵动岛</h1>
+        <p>来电、音乐、计时与通知，在屏幕顶部轻触即达。</p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/floruit-ex/SmartIsland_CN/releases"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>查看下载</a>
+          <a class="btn" href="#features">浏览功能 <span aria-hidden="true">→</span></a>
+        </div>
+        <small>如果 Releases 暂无发布，请查看 <a href="https://github.com/floruit-ex/SmartIsland_CN/actions">GitHub Actions</a> 构建记录。</small>
+      </div>
+      <div class="demo">
+        <div class="device">
+          <div class="status" aria-hidden="true"><b>09:41</b><i></i><svg viewBox="0 0 52 14"><path d="M0 12h13V1ZM29 2h19v10H29zM50 5h2v4h-2z"/></svg></div>
+          <div class="island" aria-live="polite" aria-atomic="true">
+            <div id="media" class="scene">
+              <div class="track"><img src="./coast.svg" alt="" width="46" height="46"><div><strong>沿着海岸线</strong><small>夏日歌单</small></div><div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+              <div class="seek"><span>01:28</span><i></i><span>03:52</span></div>
+            </div>
+            <div id="notice" class="scene track" hidden><div class="bubble" aria-hidden="true">林</div><div><strong>小林</strong><small>到灯塔了，在海边等你！</small></div></div>
+            <div id="timer" class="scene track" hidden><div class="clock" aria-hidden="true"></div><div><strong>专注计时</strong><small>还剩 18 分钟</small></div><b>18:00</b></div>
+          </div>
+          <div class="preview-label">场景示意 · 非应用截图</div>
+        </div>
+        <div class="switcher" role="group" aria-label="切换预览场景" hidden>
+          <button aria-controls="media" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg>媒体</button>
+          <button aria-controls="notice" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a7 7 0 0 1 14 0l2 6H3zM10 20q2 2 4 0"/></svg>通知</button>
+          <button aria-controls="timer" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M10 2h4m-2 7v4l3 2m3-8 2-2"/></svg>计时</button>
+        </div>
+      </div>
+    </section>
+    <section id="features" class="block">
+      <div class="tiles" aria-label="核心功能">
+        <article><div class="gesture art" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h3>手势操作</h3><p>在设置里查看可用手势，把常用操作放到灵动岛上，少在几个应用间来回切换。</p></article>
+        <article><div class="palette art" aria-hidden="true"><i></i><i></i><i></i></div><h3>Material 3 界面</h3><p>用熟悉的 Android 控件调整显示偏好。先看岛在屏幕顶部的位置，再按设备的开孔和状态栏微调。</p></article>
+        <article><div class="tool art" aria-hidden="true"><i></i><i></i></div><h3>可选 Root 工具</h3><p>日常使用无需 Root。部分设备工具需要额外权限，仅在了解影响且确实需要时授权。</p></article>
+      </div>
+    </section>
+    <section id="privacy" class="developer">
+      <div><span class="eyebrow">02 / 通知与隐私</span><h2>哪些消息出现，由你决定</h2><p>按应用选择通知来源，锁屏时只显示应用图标。需要回看时，再开启保存在本机的通知历史。</p><a class="btn primary" href="#start">查看设置指南 →</a></div>
+      <div class="sample" aria-hidden="true"><div class="card-stack"><span>示例应用</span><b>正在导出照片 <span>72%</span></b><i></i></div></div>
+    </section>
+    <section class="block guide" id="start">
+      <div><span class="eyebrow">03 / 上手指南</span><h2>第一次使用</h2></div>
+      <div>
+        <details open><summary>在哪里获取安装包？</summary><p>请使用 Android 8 或更高版本。先查看仓库的 <a href="https://github.com/floruit-ex/SmartIsland_CN/releases">Releases</a>。若没有发布，可到 <a href="https://github.com/floruit-ex/SmartIsland_CN/actions">Actions</a> 查看成功的构建是否提供安装包。构建产物可能过期，下载可能需要登录 GitHub。</p></details>
+        <details><summary>需要开放哪些权限？</summary><p>按应用内提示为需要的功能授权。例如，悬浮窗权限用于显示灵动岛，通知使用权用于读取通知。请先了解权限范围，不再使用时可在系统设置中撤销。</p></details>
+        <details><summary>为什么有时收不到提醒？</summary><p>先确认来源应用能正常发出通知，再检查 Smart Island CN 的通知使用权及后台运行限制。不同厂商的系统设置可能有所不同，在线内容也会受到网络状态影响。</p></details>
+        <details><summary>iFLY 学习机怎么设置横屏？</summary><p>在「设置 → 通知与隐私」确认机型。仅当设备硬件信息匹配 iFLY A12 时，横屏胶囊才固定在顶部居中，手动选择机型不会触发该定位；若曾关闭显示，请在「布局 → 横屏」开启。A9、A12L、A13、A15 可手选，原生快捷方式按各固件实际开放的入口显示。</p></details>
+        <details><summary>Root 模式能做什么？</summary><p>在「设置 → 扩展功能」中手动启用，可查询电池与系统负载，并经确认调整系统动画时长。动画设置影响所有应用，关闭模式不会自动恢复；卸载前请先还原首次备份。这些操作仅能在应用内手动确认。</p></details>
+        <details><summary>怎么反馈问题？</summary><p>中文版主要开发者：floruit-ex。请到 <a href="https://github.com/floruit-ex/SmartIsland_CN">项目仓库</a> 反馈，附上设备型号、系统版本、应用版本和复现步骤。分享截图或日志前，请遮挡个人信息和通知内容。</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap bottom"><a class="brand" href="./"><img src="./logo.svg" width="30" height="30" alt="">Smart Island CN</a><a href="#start">使用指南</a><a href="https://github.com/floruit-ex/SmartIsland_CN">项目仓库 ↗</a></footer>
+</body>
+</html>
