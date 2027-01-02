@@ -90,7 +90,7 @@ class PulsePeakTest {
     @Test
     fun emptyTitleFallsBackToTheEventName() {
         val peak = PulsePeak.of(card(IslandMode.Battery, "", "15%", "battery_low"), 0L)
-        assertEquals("Low battery", peak.title)
+        assertEquals("低电量", peak.title)
     }
 
     @Test
@@ -304,7 +304,7 @@ class PulsePeakTest {
         assertEquals(StateWord.Disconnected, lost.stateWord)
 
         val torch = PulsePeak.of(card(IslandMode.Flashlight, "Flashlight ON", "Tap to turn off"), 0L)
-        assertEquals("Flashlight", torch.title)
+        assertEquals("手电筒", torch.title)
     }
 
     @Test
