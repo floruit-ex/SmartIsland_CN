@@ -120,7 +120,7 @@ private fun SearchIndexBuilder.addEventEntries() {
             target = SearchTarget.Tab(StudioTab.Studio),
             screen = home,
             icon = iconFor(event),
-            keywords = listOf(event.shortLabel, event.group, "event", "switch", "toggle", "show"),
+            keywords = listOf(event.shortLabel, event.group, event.id.replace('_', ' '), "event", "switch", "toggle", "show"),
             rowKey = eventSearchKey(event)
         )
     }

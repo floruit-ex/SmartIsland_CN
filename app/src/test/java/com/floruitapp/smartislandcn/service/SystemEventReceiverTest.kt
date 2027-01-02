@@ -13,6 +13,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.BatteryManager
 import android.os.PowerManager
+import com.floruitapp.smartislandcn.R
 import com.floruitapp.smartislandcn.data.SmartIslandNotificationRepository
 import io.mockk.every
 import io.mockk.mockk
@@ -21,12 +22,24 @@ import org.junit.Test
 
 class SystemEventReceiverTest {
 
+    private fun eventContext(): Context {
+        val context = mockk<Context>()
+        every { context.getString(R.string.label_unplugged) } returns "已拔出"
+        every { context.getString(R.string.demo_plugged_title) } returns "已接入电源"
+        every { context.getString(R.string.label_low_battery) } returns "电量偏低"
+        every { context.getString(R.string.cd_bluetooth) } returns "蓝牙"
+        for (level in listOf(85, 90)) {
+            every { context.getString(R.string.label_connected_battery, level) } returns "已连接 • $level%"
+        }
+        return context
+    }
+
     @Test
     fun unplugPostsBriefCard() {
         val repo = mockk<SmartIslandNotificationRepository>(relaxed = true)
         val receiver = SystemEventReceiver(repo)
 
-        val context = mockk<Context>()
+        val context = eventContext()
         val pm = mockk<PowerManager>(relaxed = true)
         every { pm.isPowerSaveMode } returns false
         every { context.getSystemService(Context.POWER_SERVICE) } returns pm
@@ -55,7 +68,7 @@ class SystemEventReceiverTest {
     fun plugInPostsPluggedCard() {
         val repo = mockk<SmartIslandNotificationRepository>(relaxed = true)
         val receiver = SystemEventReceiver(repo)
-        val context = mockk<Context>()
+        val context = eventContext()
 
         fun plugIntent(action: String) = mockk<Intent>().also {
             every { it.action } returns action
@@ -72,7 +85,7 @@ class SystemEventReceiverTest {
 
         verify(exactly = 1) {
             repo.postNotification(
-                match { it.category == "battery_plugged_in" && it.title == "Plugged in" && it.text == "60%" },
+                match { it.category == "battery_plugged_in" && it.title == "已接入电源" && it.text == "60%" },
                 autoExpand = true
             )
         }
@@ -85,7 +98,7 @@ class SystemEventReceiverTest {
     fun chargeLimitPauseNotUnplug() {
         val repo = mockk<SmartIslandNotificationRepository>(relaxed = true)
         val receiver = SystemEventReceiver(repo)
-        val context = mockk<Context>()
+        val context = eventContext()
 
         fun batteryIntent(plugged: Int, status: Int) = mockk<Intent>().also {
             every { it.action } returns Intent.ACTION_BATTERY_CHANGED
@@ -114,7 +127,7 @@ class SystemEventReceiverTest {
         val repo = mockk<SmartIslandNotificationRepository>(relaxed = true)
         val receiver = SystemEventReceiver(repo)
         
-        val context = mockk<Context>()
+        val context = eventContext()
         val pm = mockk<PowerManager>(relaxed = true)
         every { pm.isPowerSaveMode } returns false
         every { context.getSystemService(Context.POWER_SERVICE) } returns pm
@@ -129,7 +142,7 @@ class SystemEventReceiverTest {
         
         verify {
             repo.postNotification(
-                match { it.key == "system_battery" && it.title == "Low Battery" && it.text == "15%" },
+                match { it.key == "system_battery" && it.title == "电量偏低" && it.text == "15%" },
                 autoExpand = true
             )
         }
@@ -139,7 +152,7 @@ class SystemEventReceiverTest {
     fun smartwatchConnectionIgnored() {
         val repo = mockk<SmartIslandNotificationRepository>(relaxed = true)
         val receiver = SystemEventReceiver(repo)
-        val context = mockk<Context>()
+        val context = eventContext()
 
         val watchDevice = mockk<BluetoothDevice>()
         val bluetoothClass = mockk<BluetoothClass>()
@@ -166,7 +179,7 @@ class SystemEventReceiverTest {
     fun audioDeviceDebounced() {
         val repo = mockk<SmartIslandNotificationRepository>(relaxed = true)
         val receiver = SystemEventReceiver(repo)
-        val context = mockk<Context>()
+        val context = eventContext()
 
         val audioDevice = mockk<BluetoothDevice>()
         val bluetoothClass = mockk<BluetoothClass>()
@@ -187,7 +200,7 @@ class SystemEventReceiverTest {
         receiver.onReceive(context, intent)
         verify(exactly = 1) {
             repo.postNotification(
-                match { it.key == "system_bluetooth" && it.title == "Galaxy Buds Pro" && it.text == "Connected • 85%" },
+                match { it.key == "system_bluetooth" && it.title == "Galaxy Buds Pro" && it.text == "已连接 • 85%" },
                 autoExpand = true
             )
         }
@@ -206,7 +219,7 @@ class SystemEventReceiverTest {
     fun wearableDropKeepsAudioCard() {
         val repo = mockk<SmartIslandNotificationRepository>(relaxed = true)
         val receiver = SystemEventReceiver(repo)
-        val context = mockk<Context>()
+        val context = eventContext()
 
         val audioDevice = mockk<BluetoothDevice>()
         val audioBtClass = mockk<BluetoothClass>()

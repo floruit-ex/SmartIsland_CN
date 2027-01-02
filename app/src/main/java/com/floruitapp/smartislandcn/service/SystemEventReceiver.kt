@@ -115,7 +115,7 @@ class SystemEventReceiver(
                         }
                     }
                     val statusText = if (batteryLevel in 0..100) {
-                        "Connected • $batteryLevel%"
+                        context.getString(R.string.label_connected_battery, batteryLevel)
                     } else {
                         context.getString(R.string.label_connected)
                     }
