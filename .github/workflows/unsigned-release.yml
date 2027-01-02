@@ -1,0 +1,53 @@
+name: Unsigned Release APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unsigned:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Build optimized release without signing
+        run: |
+          unset SIGNING_STORE_FILE SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD
+          bash gradlew --no-daemon --stacktrace :app:assembleRelease
+      - name: Check APK, alignment and R8 mapping
+        run: |
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          mapping=app/build/outputs/mapping/release/mapping.txt
+          test -s "$apk"
+          test -s "$mapping"
+          grep -q '^# compiler: R8' "$mapping"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          "$tools/aapt2" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep "^package: name='com.floruitapp.smartislandcn'" "$RUNNER_TEMP/badging.txt"
+          if grep -q '^application-debuggable' "$RUNNER_TEMP/badging.txt"; then exit 1; fi
+          test -x "$tools/apksigner"
+          if "$tools/apksigner" verify "$apk"; then echo 'Unexpected signed APK'; exit 1; fi
+          sha256sum "$apk" "$mapping"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SmartIsland-CN-unsigned-release
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SmartIsland-CN-R8-mapping
+          path: app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+          retention-days: 14
