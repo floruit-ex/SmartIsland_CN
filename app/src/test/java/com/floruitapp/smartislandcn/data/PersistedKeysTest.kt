@@ -26,7 +26,7 @@ import org.junit.Test
 class PersistedKeysTest {
 
     private val repositorySource = File(
-        "src/main/java/com/agupta07505/smartisland/data/SettingsKeys.kt"
+        "src/main/java/com/floruitapp/smartislandcn/data/SettingsKeys.kt"
     )
     private val goldenFile = File("src/test/resources/persisted_preference_keys.txt")
 

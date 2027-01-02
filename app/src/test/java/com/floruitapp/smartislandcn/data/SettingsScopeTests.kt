@@ -103,7 +103,7 @@ class BackupRulesTest {
 
     @Test
     fun excludedNameMatchesDbName() {
-        val source = File(mainDir, "java/com/agupta07505/smartisland/data/NotificationHistoryDbHelper.kt").readText()
+        val source = File(mainDir, "java/com/floruitapp/smartislandcn/data/NotificationHistoryDbHelper.kt").readText()
         assertTrue(source.contains("DATABASE_NAME = \"$DATABASE_NAME\""))
     }
 

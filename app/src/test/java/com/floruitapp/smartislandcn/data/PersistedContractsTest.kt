@@ -26,7 +26,7 @@ import org.junit.Test
  */
 class PersistedContractsTest {
 
-    private val mainSource = "src/main/java/com/agupta07505/smartisland"
+    private val mainSource = "src/main/java/com/floruitapp/smartislandcn"
 
     private val stringConstant = Regex("""const val (\w+) = "([^"]*)"""")
 

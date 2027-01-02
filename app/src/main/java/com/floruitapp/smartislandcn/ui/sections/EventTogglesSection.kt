@@ -528,7 +528,7 @@ private fun EventTile(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Settings,
-                    contentDescription = "$title设置",
+                    contentDescription = "${title}设置",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (checked) 0.85f else 0.55f),
                     modifier = Modifier.size(16.dp)
                 )
