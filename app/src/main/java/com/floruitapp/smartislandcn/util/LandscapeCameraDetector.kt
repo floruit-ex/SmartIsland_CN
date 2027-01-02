@@ -110,7 +110,7 @@ object LandscapeCameraDetector {
         }
 
         val reversed = rotation == Surface.ROTATION_270
-        if (OemDeviceRules.resolveEffectiveDevice(settings?.deviceType) == OemDeviceType.IFLY_A12) {
+        if (OemDeviceRules.isA12Panel) {
             return OrientationState(
                 isLandscape = true, screenWidthDp = screenWidthDp, screenHeightDp = screenHeightDp,
                 rotationSide = SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE, reversed = reversed,

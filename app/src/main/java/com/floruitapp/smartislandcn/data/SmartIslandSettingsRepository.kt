@@ -132,9 +132,9 @@ class SmartIslandSettingsRepository(private val context: Context, profile: FoldP
             // a fold mode reads its own values over the normal ones
             val prefs: Preferences = activeProfile?.let { FoldProfiles.view(stored, it) } ?: stored
             val raw = readSettings(prefs, teardropPhone)
-            if (com.floruitapp.smartislandcn.util.OemDeviceRules.resolveEffectiveDevice(raw.deviceType) ==
-                com.floruitapp.smartislandcn.util.OemDeviceType.IFLY_A12
-            ) raw.forIflyA12(prefs[SettingsKeys.ShowInLandscape]) else raw
+            if (com.floruitapp.smartislandcn.util.OemDeviceRules.isA12Panel) {
+                raw.forIflyA12(prefs[SettingsKeys.ShowInLandscape])
+            } else raw
         }
 
     suspend fun setDeviceType(value: String) = put(SettingsKeys.DeviceType, value)

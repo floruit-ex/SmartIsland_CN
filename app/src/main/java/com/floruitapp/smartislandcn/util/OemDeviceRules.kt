@@ -242,6 +242,20 @@ object OemDeviceRules {
 
     fun detectCurrentDevice(): OemDeviceType = currentDevice
 
+    // Geometry is a hardware property. Never use a manually selected OEM profile here.
+    internal val isA12Panel by lazy {
+        matchesA12Panel(Build.BRAND.orEmpty(), Build.MANUFACTURER.orEmpty(), Build.MODEL.orEmpty(),
+            Build.DEVICE.orEmpty(), Build.PRODUCT.orEmpty())
+    }
+
+    internal fun matchesA12Panel(brand: String, maker: String, model: String, device: String, product: String): Boolean {
+        if (listOf(brand, maker).none { it.trim().lowercase() in setOf("iflytek", "ifly", "科大讯飞") }) return false
+        val ids = listOf(model, device, product).map { it.trim().uppercase() }
+        val printed = ids.mapNotNull { iflyModel.find(it)?.groupValues?.get(1) }
+        if (printed.any { it != "12" }) return false
+        return ids.all { it == "CTG3" } || Regex("(?:IFLY(?:TEK)?[ _-]*)?A[ _-]?12").matches(ids.first())
+    }
+
     private fun detectOtherDevice(brand: String, manufacturer: String): OemDeviceType {
         return when {
             brand.contains("samsung") || manufacturer.contains("samsung")

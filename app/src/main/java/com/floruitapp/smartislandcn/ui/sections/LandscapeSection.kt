@@ -107,7 +107,7 @@ fun LandscapeSection(
             exit = shrinkVertically() + fadeOut()
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                val centered = settings.landscapeCirclePosition == SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE
+                val centered = com.floruitapp.smartislandcn.util.OemDeviceRules.isA12Panel
                 if (centered) {
                     Text("iFLY A12 · 无屏幕开孔，正反横屏均在顶部居中显示。")
                 } else LayoutStyleCard(settings = settings, repository = repository, scope = scope)
@@ -535,7 +535,7 @@ private fun ContentPillBody(
                 description = stringResource(R.string.land_position_note)
             )
         }
-        val centered = settings.landscapeCirclePosition == SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE
+        val centered = com.floruitapp.smartislandcn.util.OemDeviceRules.isA12Panel
         if (centered) GroupLabel(stringResource(R.string.land_pos_top_middle)) else ChoiceRow(
             options = listOf(
                 SmartIslandSettings.LANDSCAPE_POSITION_LEFT to stringResource(R.string.cutout_style_left),

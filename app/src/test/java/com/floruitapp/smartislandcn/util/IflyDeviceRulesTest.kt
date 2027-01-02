@@ -17,6 +17,17 @@ class IflyDeviceRulesTest {
         }
     }
 
+    @Test fun onlyMeasuredOrExplicitA12PanelsUseTopCenter() {
+        fun panel(model: String, device: String = "ctg3", product: String = "ctg3", brand: String = "iFLYTEK") =
+            OemDeviceRules.matchesA12Panel(brand, brand, model, device, product)
+        assertTrue(panel("ctg3"))
+        assertTrue(panel("iFLY A12"))
+        assertFalse(panel("ctg3", brand = "Samsung"))
+        assertFalse(panel("A12", brand = "Samsung"))
+        assertFalse(panel("ctg3", product = "A12L"))
+        for (model in listOf("A9", "A12L", "A13", "A15", "A12Pro", "unknown")) assertFalse(panel(model))
+    }
+
     @Test fun avoidAmbiguousMatches() {
         assertNull(OemDeviceRules.detectIfly("Samsung", "Samsung", "A12", "ctg3"))
         assertEquals(OemDeviceType.IFLY_GENERIC, OemDeviceRules.detectIfly("iflytek", "", "A120", "A12Pro", "ctg30"))

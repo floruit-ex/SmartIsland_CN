@@ -224,14 +224,6 @@
             android:name=".receiver.TimerActionReceiver"
             android:exported="false" />
 
-        <!-- Only call() is supported; each request is checked against Binder UID and explicit user grants. -->
-        <provider
-            android:name=".service.PartnerCardProvider"
-            android:authorities="${applicationId}.cards"
-            android:exported="true"
-            android:grantUriPermissions="false"
-            tools:ignore="ExportedContentProvider" />
-
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"

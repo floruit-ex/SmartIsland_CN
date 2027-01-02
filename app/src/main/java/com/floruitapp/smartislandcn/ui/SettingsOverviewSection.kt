@@ -107,7 +107,6 @@ internal fun SettingsOverviewSection(
             )
             SectionHeaderLabel(text = "扩展功能")
             com.floruitapp.smartislandcn.ui.sections.RootModeSection()
-            com.floruitapp.smartislandcn.ui.sections.PartnerApiSection()
         }
     }
 }
