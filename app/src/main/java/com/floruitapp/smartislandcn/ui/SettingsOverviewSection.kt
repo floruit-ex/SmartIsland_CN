@@ -105,6 +105,9 @@ internal fun SettingsOverviewSection(
                 batteryIgnored = batteryIgnored,
                 onNavigateTo = onNavigateTo
             )
+            SectionHeaderLabel(text = "扩展功能")
+            com.floruitapp.smartislandcn.ui.sections.RootModeSection()
+            com.floruitapp.smartislandcn.ui.sections.PartnerApiSection()
         }
     }
 }

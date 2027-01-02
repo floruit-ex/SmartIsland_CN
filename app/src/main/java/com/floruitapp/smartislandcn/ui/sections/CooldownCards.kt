@@ -7,7 +7,6 @@
 
 package com.floruitapp.smartislandcn.ui.sections
 
-import com.floruitapp.smartislandcn.ui.SettingsDescription
 import com.floruitapp.smartislandcn.ui.SettingsGroupCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -15,14 +14,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material3.FilterChip
@@ -178,6 +177,7 @@ private fun CooldownSlider(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CooldownSystemEventsBlock(
     settings: SmartIslandSettings,
@@ -200,10 +200,8 @@ private fun CooldownSystemEventsBlock(
                 description = stringResource(R.string.cooldown_system_events_desc)
             )
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        Column(
+            modifier = Modifier.fillMaxWidth()
         ) {
             Text(
                 text = stringResource(
@@ -214,27 +212,23 @@ private fun CooldownSystemEventsBlock(
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(
                     onClick = {
                         val all = NotificationCooldownManager.SYSTEM_EVENTS
                             .map { it.id }.toSet()
                         scope.launch { repository.setNotificationCooldownSystemEvents(all) }
                     },
-                    shape = RoundedCornerShape(8.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                    modifier = Modifier.height(32.dp)
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 ) {
-                    Text(stringResource(R.string.btn_select_all_events), fontSize = 11.sp,
+                    Text(stringResource(R.string.btn_select_all_events), style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold)
                 }
                 OutlinedButton(
                     onClick = { scope.launch { repository.setNotificationCooldownSystemEvents(emptySet()) } },
-                    shape = RoundedCornerShape(8.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                    modifier = Modifier.height(32.dp)
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 ) {
-                    Text(stringResource(R.string.btn_clear_events), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.btn_clear_events), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -280,6 +274,7 @@ private fun CooldownSystemEventsBlock(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CooldownExcludedAppsBlock(
     settings: SmartIslandSettings,
@@ -313,10 +308,8 @@ private fun CooldownExcludedAppsBlock(
             clearContentDescription = stringResource(R.string.cd_search_clear)
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        Column(
+            modifier = Modifier.fillMaxWidth()
         ) {
             val excludedCount = settings.notificationCooldownExcludedPackages.size
             Text(
@@ -326,7 +319,7 @@ private fun CooldownExcludedAppsBlock(
                 color = MaterialTheme.colorScheme.primary
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(
                     onClick = {
                         val targets = installedApps.map { it.packageName }.toSet()
@@ -334,11 +327,9 @@ private fun CooldownExcludedAppsBlock(
                             repository.setNotificationCooldownExcludedPackages(targets)
                         }
                     },
-                    shape = RoundedCornerShape(8.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                    modifier = Modifier.height(32.dp)
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 ) {
-                    Text(stringResource(R.string.btn_exclude_all), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.btn_exclude_all), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 }
 
                 OutlinedButton(
@@ -347,11 +338,9 @@ private fun CooldownExcludedAppsBlock(
                             repository.setNotificationCooldownExcludedPackages(emptySet())
                         }
                     },
-                    shape = RoundedCornerShape(8.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                    modifier = Modifier.height(32.dp)
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 ) {
-                    Text(stringResource(R.string.btn_clear_exclusions), fontSize = 11.sp,
+                    Text(stringResource(R.string.btn_clear_exclusions), style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold)
                 }
             }

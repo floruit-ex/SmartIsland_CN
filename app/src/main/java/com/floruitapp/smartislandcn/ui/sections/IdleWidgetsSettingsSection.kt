@@ -312,7 +312,7 @@ private fun SelectedWidgetRow(
             else -> null
         }
         if (openSettings != null) {
-            IconButton(onClick = openSettings, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = openSettings) {
                 Icon(
                     imageVector = Icons.Rounded.Settings,
                     contentDescription = stringResource(

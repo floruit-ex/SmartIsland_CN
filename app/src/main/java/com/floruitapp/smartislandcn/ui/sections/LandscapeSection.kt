@@ -107,7 +107,10 @@ fun LandscapeSection(
             exit = shrinkVertically() + fadeOut()
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                LayoutStyleCard(settings = settings, repository = repository, scope = scope)
+                val centered = settings.landscapeCirclePosition == SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE
+                if (centered) {
+                    Text("iFLY A12 · 无屏幕开孔，正反横屏均在顶部居中显示。")
+                } else LayoutStyleCard(settings = settings, repository = repository, scope = scope)
 
                 if (edgeLayout) {
                     EdgePillCard(
@@ -139,7 +142,7 @@ fun LandscapeSection(
                         circleYRange = circleYRange
                     )
                 } else {
-                    IdleCutoutCard(
+                    if (!centered) IdleCutoutCard(
                         circleInsetState = circleInsetState,
                         circleSizeState = circleSizeState,
                         circleOpacityState = circleOpacityState,
@@ -532,7 +535,8 @@ private fun ContentPillBody(
                 description = stringResource(R.string.land_position_note)
             )
         }
-        ChoiceRow(
+        val centered = settings.landscapeCirclePosition == SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE
+        if (centered) GroupLabel(stringResource(R.string.land_pos_top_middle)) else ChoiceRow(
             options = listOf(
                 SmartIslandSettings.LANDSCAPE_POSITION_LEFT to stringResource(R.string.cutout_style_left),
                 SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE to stringResource(R.string.land_pos_top_middle),
@@ -600,7 +604,7 @@ private fun ContentPillBody(
 
         GroupDivider()
         GroupLabel(stringResource(R.string.land_fine_tuning_title))
-        SliderSettingItem(
+        if (!centered) SliderSettingItem(
             label = stringResource(R.string.slider_horizontal_offset),
             value = pillX.coerceIn(-landscapeHalfWidthDp, landscapeHalfWidthDp),
             range = -landscapeHalfWidthDp..landscapeHalfWidthDp,

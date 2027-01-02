@@ -24,7 +24,8 @@ data class IdleDotGeometry(
  */
 fun idleDot(raw: SmartIslandSettings, state: OrientationState): IdleDotGeometry? {
     // portrait has no separate idle pill, the pill's own centre is the control (`pillCenterTapHit`)
-    if (!state.isLandscape) return null
+    if (!state.isLandscape || (state.rotationSide == SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE &&
+        raw.landscapeCirclePosition == SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE)) return null
     val idle = raw.forOrientation(state, hasContent = false)
     if (idle.enableNotchMode) return null
     return IdleDotGeometry(

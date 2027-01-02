@@ -254,7 +254,7 @@ private fun HistoryListDialog(
                     fontWeight = FontWeight.Bold
                 )
             }
-            IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
+            IconButton(onClick = onDismiss) {
                 Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cd_close), modifier = Modifier.size(18.dp))
             }
         }

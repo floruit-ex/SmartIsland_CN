@@ -458,7 +458,7 @@ private fun AppToggleIcon(
     iconSize: Dp,
     enabled: Boolean = true
 ) {
-    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(40.dp)) {
+    IconButton(onClick = onClick, enabled = enabled) {
         Icon(
             imageVector = imageVector,
             contentDescription = contentDescription,

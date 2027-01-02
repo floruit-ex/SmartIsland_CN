@@ -14,14 +14,11 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 internal object AppDesignTokens {
-    val CardCornerRadius = 20.dp
-    val InnerCornerRadius = 14.dp
+    val CardCornerRadius = 12.dp
+    val InnerCornerRadius = 8.dp
     val PillCornerRadius = 14.dp
     val SearchCornerRadius = 28.dp
     val CardPadding = 16.dp
@@ -29,74 +26,7 @@ internal object AppDesignTokens {
     val SectionSpacing = 16.dp
 }
 
-internal val SmartIslandTypography = Typography(
-    headlineMedium = TextStyle(
-        fontSize = 26.sp,
-        lineHeight = 32.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.3).sp
-    ),
-    headlineSmall = TextStyle(
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.2).sp
-    ),
-    titleLarge = TextStyle(
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.15).sp
-    ),
-    titleMedium = TextStyle(
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 0.sp
-    ),
-    titleSmall = TextStyle(
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 0.1.sp
-    ),
-    bodyLarge = TextStyle(
-        fontSize = 15.sp,
-        lineHeight = 22.sp,
-        fontWeight = FontWeight.Normal,
-        letterSpacing = 0.1.sp
-    ),
-    bodyMedium = TextStyle(
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        fontWeight = FontWeight.Normal,
-        letterSpacing = 0.15.sp
-    ),
-    bodySmall = TextStyle(
-        fontSize = 12.5.sp,
-        lineHeight = 17.sp,
-        fontWeight = FontWeight.Normal,
-        letterSpacing = 0.2.sp
-    ),
-    labelLarge = TextStyle(
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = 0.1.sp
-    ),
-    labelMedium = TextStyle(
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = 0.2.sp
-    ),
-    labelSmall = TextStyle(
-        fontSize = 11.sp,
-        lineHeight = 15.sp,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = 0.25.sp
-    )
-)
+internal val SmartIslandTypography = Typography()
 
 @Immutable
 internal data class AppSemanticColors(

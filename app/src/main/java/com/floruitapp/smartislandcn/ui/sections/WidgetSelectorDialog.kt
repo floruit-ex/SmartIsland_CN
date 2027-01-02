@@ -272,7 +272,7 @@ private fun SelectedKindRow(
         )
         // weather's and Network speed's settings tabs
         if (kind == IdleWidgetKind.Weather) {
-            IconButton(onClick = onOpenWeather, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = onOpenWeather) {
                 Icon(
                     imageVector = Icons.Rounded.Settings,
                     contentDescription = stringResource(R.string.weather_cfg_open),
@@ -281,7 +281,7 @@ private fun SelectedKindRow(
             }
         }
         if (kind == IdleWidgetKind.NetSpeed) {
-            IconButton(onClick = onOpenNetSpeed, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = onOpenNetSpeed) {
                 Icon(
                     imageVector = Icons.Rounded.Settings,
                     contentDescription = stringResource(R.string.net_cfg_open),

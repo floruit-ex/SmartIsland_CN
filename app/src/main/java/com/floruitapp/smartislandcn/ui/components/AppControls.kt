@@ -8,9 +8,16 @@
 package com.floruitapp.smartislandcn.ui.components
 
 import androidx.collection.LruCache
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,15 +43,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -77,9 +83,9 @@ internal fun TonalIconBadge(
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.primary,
     containerColor: Color = tint.copy(alpha = 0.14f),
-    size: Dp = 38.dp,
-    iconSize: Dp = 20.dp,
-    shape: Shape = RoundedCornerShape(11.dp)
+    size: Dp = 40.dp,
+    iconSize: Dp = 24.dp,
+    shape: Shape = CircleShape
 ) {
     Box(
         modifier = modifier
@@ -115,6 +121,7 @@ internal fun SectionHeaderLabel(
  * Unified Material 3 segmented pill bar used across layout presets, theme mode, animation speed,
  * sensitivity, haptics, units, and idle widget selectors.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun <T> SegmentedOptionBar(
     options: List<Pair<T, String>>,
@@ -124,52 +131,38 @@ internal fun <T> SegmentedOptionBar(
     enabled: Boolean = true,
     maxLines: Int = 1
 ) {
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .alpha(if (enabled) 1f else 0.5f),
-        shape = RoundedCornerShape(AppDesignTokens.PillCornerRadius),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.72f),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(3.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            options.forEach { (value, label) ->
-                val isSelected = selected == value
-                val shape = RoundedCornerShape(11.dp)
-                Surface(
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 36.dp)
-                        .clip(shape)
-                        .selectable(
-                            selected = isSelected,
-                            enabled = enabled,
-                            role = Role.Tab,
-                            onClick = { onSelect(value) }
-                        ),
-                    shape = shape,
-                    color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                    contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary
-                    else MaterialTheme.colorScheme.onSurfaceVariant
-                ) {
-                    Box(
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 7.dp),
-                        contentAlignment = Alignment.Center
+    if (options.isEmpty()) return
+    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        // Prefer wrapping radio labels over truncating a dense row on compact screens.
+        if (maxWidth < (72 * scale * options.size).dp) {
+            Column(Modifier.fillMaxWidth().selectableGroup()) {
+                options.forEach { (value, label) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(selected == value, enabled, Role.RadioButton) { onSelect(value) }
+                            .heightIn(min = 48.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                            textAlign = TextAlign.Center,
-                            maxLines = maxLines,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        RadioButton(selected = selected == value, enabled = enabled, onClick = null)
+                        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.alpha(if (enabled) 1f else 0.38f))
+                    }
+                }
+            }
+        } else {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                options.forEachIndexed { index, (value, label) ->
+                    SegmentedButton(
+                        selected = selected == value,
+                        onClick = { onSelect(value) },
+                        enabled = enabled,
+                        shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                        icon = {},
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+                    ) {
+                        Text(label, textAlign = TextAlign.Center, maxLines = maxLines.coerceAtLeast(2), overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -185,10 +178,10 @@ internal fun MultiSelectChipGrid(
     modifier: Modifier = Modifier,
     columns: Int = 3
 ) {
-    val safeColumns = columns.coerceAtLeast(1)
+    val safeColumns = (columns / LocalDensity.current.fontScale.coerceAtLeast(1f)).toInt().coerceAtLeast(1)
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         options.chunked(safeColumns).forEach { rowOptions ->
             Row(
@@ -201,26 +194,19 @@ internal fun MultiSelectChipGrid(
                         selected = isSelected,
                         onClick = { onToggle(id) },
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        ),
                         leadingIcon = if (isSelected) {
                             {
                                 Icon(
                                     imageVector = Icons.Rounded.Check,
                                     contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
+                                    modifier = Modifier.size(FilterChipDefaults.IconSize)
                                 )
                             }
                         } else null,
                         label = {
                             Text(
                                 text = label,
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
@@ -246,16 +232,16 @@ internal fun AppSwitchRow(
     iconTint: Color = MaterialTheme.colorScheme.primary,
     enabled: Boolean = true,
     searchKey: String? = null,
-    contentPadding: PaddingValues = PaddingValues(vertical = 6.dp)
+    contentPadding: PaddingValues = PaddingValues(vertical = 4.dp)
 ) {
     val anchorModifier = if (searchKey != null) Modifier.searchAnchor(searchKey) else Modifier
     Row(
         modifier = modifier
             .then(anchorModifier)
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(enabled = enabled) { onCheckedChange(!checked) }
+            .clip(MaterialTheme.shapes.medium)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+            .heightIn(min = 56.dp)
             .alpha(if (enabled) 1f else 0.5f)
             .padding(contentPadding),
         verticalAlignment = Alignment.CenterVertically,
@@ -277,7 +263,7 @@ internal fun AppSwitchRow(
             if (infoDescription.isNullOrBlank() && !subtitle.isNullOrBlank()) {
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -287,7 +273,7 @@ internal fun AppSwitchRow(
         }
         Switch(
             checked = checked,
-            onCheckedChange = if (enabled) onCheckedChange else null,
+            onCheckedChange = null,
             enabled = enabled
         )
     }
@@ -309,7 +295,7 @@ internal fun AppSearchField(
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
         shape = RoundedCornerShape(AppDesignTokens.SearchCornerRadius),
-        textStyle = MaterialTheme.typography.bodyMedium,
+        textStyle = MaterialTheme.typography.bodyLarge,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         placeholder = {
@@ -337,17 +323,7 @@ internal fun AppSearchField(
                     )
                 }
             }
-        } else null,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(
-                alpha = 0.85f
-            ),
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(
-                alpha = 0.80f
-            ),
-            focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.75f),
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-        )
+        } else null
     )
 }
 

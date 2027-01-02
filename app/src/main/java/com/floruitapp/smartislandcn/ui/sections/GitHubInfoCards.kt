@@ -232,7 +232,7 @@ internal fun TopContributorsCard(
                     }
                     Column {
                         SettingsGroupTitle(stringResource(R.string.contributors_title))
-                        SettingsDescription("${contributors.size.coerceAtLeast(1)} 位活跃开发者")
+                        SettingsDescription("中文版维护与开源贡献")
                     }
                 }
 
@@ -245,36 +245,25 @@ internal fun TopContributorsCard(
                 }
             }
 
-            if (contributors.isNotEmpty()) {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    contributors.forEach { contributor ->
-                        ContributorChip(contributor = contributor) {
-                            onContributorClick(contributor)
-                        }
+            val maintainer = GitHubContributor(
+                login = "floruit-ex",
+                avatarUrl = "",
+                htmlUrl = "https://github.com/floruit-ex/SmartIsland_CN",
+                contributions = 0
+            )
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                androidx.compose.material3.AssistChip(
+                    onClick = { onContributorClick(maintainer) },
+                    label = { Text("floruit-ex · 主要开发者") }
+                )
+                contributors.filterNot { it.login.equals(maintainer.login, ignoreCase = true) }
+                    .forEach { contributor ->
+                        ContributorChip(contributor = contributor) { onContributorClick(contributor) }
                     }
-                }
-            } else {
-                ContributorChip(
-                    contributor = GitHubContributor(
-                        login = "floruit-ex",
-                        avatarUrl = "",
-                        htmlUrl = "https://github.com/floruit-ex",
-                        contributions = 100
-                    )
-                ) {
-                    onContributorClick(
-                        GitHubContributor(
-                            login = "floruit-ex",
-                            avatarUrl = "",
-                            htmlUrl = "https://github.com/floruit-ex",
-                            contributions = 100
-                        )
-                    )
-                }
             }
         }
     }

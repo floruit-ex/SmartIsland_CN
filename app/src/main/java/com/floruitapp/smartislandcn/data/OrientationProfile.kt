@@ -41,6 +41,18 @@ data class OrientationState(
     val portraitCutout: CutoutArea? = null
 )
 
+// A12 has no cutout. Use a single horizontal target, even for existing edge-style profiles.
+internal fun SmartIslandSettings.forIflyA12(show: Boolean?) = copy(
+    showInLandscape = show ?: true,
+    landscapeLayoutStyle = LandscapeLayoutStyle.CLASSIC,
+    landscapePillPosition = SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE,
+    landscapeCirclePosition = SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE,
+    landscapeXOffset = 0f,
+    landscapeCircleXAdjust = 0f,
+    landscapeCircleYAdjust = 0f,
+    landscapeCircleYOffset = landscapeYOffset.coerceAtLeast(0f)
+)
+
 fun SmartIslandSettings.forOrientation(
     state: OrientationState,
     hasContent: Boolean = false,

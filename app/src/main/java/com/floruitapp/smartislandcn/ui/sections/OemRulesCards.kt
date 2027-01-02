@@ -76,6 +76,7 @@ internal fun OemRulesCard(
             )
 
             ActiveRulesBox(effectiveDevice = effectiveDevice)
+            if (effectiveDevice.isIfly) IflyNativeControls()
         }
     }
 }
@@ -215,7 +216,9 @@ private fun ActiveRulesBox(effectiveDevice: OemDeviceType) {
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
-                text = stringResource(R.string.active_rules_desc),
+                text = if (effectiveDevice.isIfly) {
+                    "录音与录屏分开识别，投屏不当作录屏。系统入口按当前固件提供，返回后刷新授权状态。"
+                } else stringResource(R.string.active_rules_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = 16.sp

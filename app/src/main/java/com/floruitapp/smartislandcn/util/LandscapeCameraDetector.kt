@@ -110,6 +110,14 @@ object LandscapeCameraDetector {
         }
 
         val reversed = rotation == Surface.ROTATION_270
+        if (OemDeviceRules.resolveEffectiveDevice(settings?.deviceType) == OemDeviceType.IFLY_A12) {
+            return OrientationState(
+                isLandscape = true, screenWidthDp = screenWidthDp, screenHeightDp = screenHeightDp,
+                rotationSide = SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE, reversed = reversed,
+                posture = FoldDetector.postureFor(context, maxOf(screenWidthDp, screenHeightDp),
+                    minOf(screenWidthDp, screenHeightDp))
+            )
+        }
         val portraitWidthDp = minOf(screenWidthDp, screenHeightDp)
         // the hole placed in portrait (a style or the manual hole) comes before what the system reports, as in portrait
         val camera = settings?.let { CutoutPlacement.placedFor(it, portraitWidthDp)?.clampedTo(portraitWidthDp) }?.let {

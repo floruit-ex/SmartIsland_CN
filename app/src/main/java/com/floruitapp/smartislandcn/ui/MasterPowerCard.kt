@@ -8,20 +8,20 @@
 package com.floruitapp.smartislandcn.ui
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -36,7 +36,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -58,29 +57,28 @@ internal fun MasterPowerCard(
     onSetupPermissionsClick: () -> Unit
 ) {
     val semantic = MaterialTheme.semanticColors
-    val containerColor = when {
-        enabled -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-        !canEnable -> MaterialTheme.colorScheme.surfaceContainerLow
-        else -> MaterialTheme.colorScheme.surfaceContainerLow
-    }
+    val containerColor = if (enabled) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.surfaceContainerHighest
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = containerColor),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(AppDesignTokens.CardPadding),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = enabled, enabled = canEnable || enabled, role = Role.Switch, onValueChange = onCheckedChange),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TonalIconBadge(
@@ -95,9 +93,8 @@ internal fun MasterPowerCard(
                         !canEnable -> semantic.warningContainer
                         else -> MaterialTheme.colorScheme.surfaceContainerHigh
                     },
-                    size = 46.dp,
-                    iconSize = 24.dp,
-                    shape = RoundedCornerShape(14.dp)
+                    size = 40.dp,
+                    iconSize = 24.dp
                 )
                 Column(
                     modifier = Modifier.weight(1f),
@@ -114,21 +111,21 @@ internal fun MasterPowerCard(
                             enabled -> stringResource(R.string.master_switch_active_desc)
                             else -> stringResource(R.string.master_switch_ready_desc)
                         },
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Switch(
                     checked = enabled,
                     enabled = canEnable || enabled,
-                    onCheckedChange = onCheckedChange
+                    onCheckedChange = null
                 )
             }
 
             if (!canEnable || !batteryIgnored) {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = semantic.warningContainer.copy(alpha = 0.65f)
+                    shape = MaterialTheme.shapes.small,
+                    color = semantic.warningContainer
                 ) {
                     Column(
                         modifier = Modifier
@@ -163,9 +160,7 @@ internal fun MasterPowerCard(
                         if (!canEnable) {
                             FilledTonalButton(
                                 onClick = onSetupPermissionsClick,
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(12.dp),
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+                                modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
                                     text = stringResource(R.string.btn_grant_required_permissions),
@@ -205,31 +200,20 @@ internal fun ThemeModeSelector(selected: String, onSelected: (String) -> Unit) {
 private fun SetupChip(label: String, granted: Boolean, onClick: () -> Unit) {
     val semantic = MaterialTheme.semanticColors
     val tint = if (granted) semantic.onSuccessContainer else semantic.onWarningContainer
-    val bg = if (granted) semantic.successContainer else semantic.warning.copy(alpha = 0.16f)
-    Surface(
-        modifier = Modifier
-            .clip(CircleShape)
-            .clickable(onClick = onClick),
-        shape = CircleShape,
-        color = bg
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text(label) },
+        leadingIcon = {
             Icon(
                 imageVector = if (granted) Icons.Rounded.Check else Icons.Rounded.WarningAmber,
                 contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(AssistChipDefaults.IconSize)
             )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = tint
-            )
-        }
-    }
+        },
+        colors = AssistChipDefaults.assistChipColors(
+            containerColor = if (granted) semantic.successContainer else semantic.warningContainer,
+            labelColor = tint,
+            leadingIconContentColor = tint
+        )
+    )
 }

@@ -31,11 +31,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.rounded.Apps
@@ -305,25 +303,23 @@ fun SmartIslandHomeScreen(
         activeDetailSection = if (activeDetailSection in IDLE_SETTINGS_PAGES) FeatureDetailSection.IdleWidgets else null
     }
 
+    val useRail = configuration.screenWidthDp >= 600 && configuration.screenWidthDp > configuration.screenHeightDp
+    val selectTab: (StudioTab) -> Unit = { tab ->
+        transitionDirection = if (tab.ordinal > visibleSelectedTab.ordinal) 1 else -1
+        selectedTab = tab
+    }
     CompositionLocalProvider(LocalSearchFocus provides searchFocus) {
     Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        containerColor = MaterialTheme.colorScheme.surface,
         bottomBar = {
-            if (activeDetailSection == null) {
-                StudioBottomNavigationBar(
-                    selectedTab = visibleSelectedTab,
-                    showDemoSection = settings.showDemoSection,
-                    onTabSelected = { tab ->
-                        transitionDirection = if (tab.ordinal > visibleSelectedTab.ordinal) 1 else -1
-                        selectedTab = tab
-                    }
-                )
+            if (activeDetailSection == null && !useRail) {
+                StudioBottomNavigationBar(visibleSelectedTab, settings.showDemoSection, selectTab)
             }
         }
     ) { scaffoldPadding ->
         AnimatedContent(
             targetState = activeDetailSection,
-            modifier = Modifier.padding(scaffoldPadding),
+            modifier = Modifier.padding(scaffoldPadding).consumeWindowInsets(scaffoldPadding),
             transitionSpec = {
                 if (transitionDirection == 1) {
                     (slideInHorizontally(initialOffsetX = { it }) + fadeIn())
@@ -335,9 +331,9 @@ fun SmartIslandHomeScreen(
             },
             label = "ScreenTransition"
         ) { detailSection ->
-            Box(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
             if (detailSection == null) {
+                if (useRail) StudioBottomNavigationBar(visibleSelectedTab, settings.showDemoSection, selectTab, rail = true)
                 StudioPage(
                     selectedTab = visibleSelectedTab,
                     settings = settings,
@@ -408,15 +404,10 @@ private fun StudioPage(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(
-                start = horizontalPad,
-                end = horizontalPad,
-                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 12.dp,
-                bottom = 32.dp
-            ),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(horizontal = horizontalPad)
+            .padding(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         StudioTopHeader(
             isIslandEnabled = settings.enabled,

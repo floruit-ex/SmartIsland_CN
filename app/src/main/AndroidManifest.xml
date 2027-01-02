@@ -60,6 +60,18 @@
         <package android:name="com.libremobileos.freeform" />
         <!-- Settings pages (hotspot, Wi-Fi). -->
         <package android:name="com.android.settings" />
+        <!-- Native tools available on supported iFLY firmware. -->
+        <package android:name="com.android.deskclock" />
+        <package android:name="com.android.soundrecorder" />
+        <package android:name="com.iflytek.aistudy.screencast" />
+        <package android:name="com.iflytek.eyecareassistant" />
+        <package android:name="com.iflytek.aistudyclient.translate" />
+        <package android:name="com.iflytek.cbg.aistudy.bookreader" />
+        <package android:name="com.iflytek.gallery" />
+        <intent><action android:name="android.intent.action.SET_TIMER" /></intent>
+        <intent><action android:name="android.intent.action.SET_ALARM" /></intent>
+        <intent><action android:name="android.provider.MediaStore.RECORD_SOUND" /></intent>
+        <intent><action android:name="android.settings.CAST_SETTINGS" /></intent>
         <!-- Clock app, for the Timer utility. -->
         <intent>
             <action android:name="android.intent.action.SHOW_TIMERS" />
@@ -211,6 +223,14 @@
         <receiver
             android:name=".receiver.TimerActionReceiver"
             android:exported="false" />
+
+        <!-- Only call() is supported; each request is checked against Binder UID and explicit user grants. -->
+        <provider
+            android:name=".service.PartnerCardProvider"
+            android:authorities="${applicationId}.cards"
+            android:exported="true"
+            android:grantUriPermissions="false"
+            tools:ignore="ExportedContentProvider" />
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

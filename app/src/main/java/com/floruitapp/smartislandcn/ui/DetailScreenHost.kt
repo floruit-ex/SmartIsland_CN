@@ -16,26 +16,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -87,34 +81,33 @@ internal fun DetailScreenHost(
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val horizontalPad = contentSidePadding(screenWidthDp)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(scrollModifier)
-            .padding(horizontal = horizontalPad, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
+    Column(Modifier.fillMaxSize()) {
         DetailHeader(section = section, onBack = onBack)
-
-        DetailBody(
-            section = section,
-            settings = settings,
-            repository = repository,
-            overlayGranted = overlayGranted,
-            notificationGranted = notificationGranted,
-            batteryIgnored = batteryIgnored,
-            bluetoothGranted = bluetoothGranted,
-            onBluetoothClick = onBluetoothClick,
-            onRefreshPermissions = onRefreshPermissions,
-            onNavigateTo = onNavigateTo
-        )
-
-        if (isScrollableParent) {
-            Spacer(modifier = Modifier.height(16.dp))
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .then(scrollModifier)
+                .padding(start = horizontalPad, end = horizontalPad, top = 8.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(AppDesignTokens.GroupSpacing)
+        ) {
+            DetailBody(
+                section = section,
+                settings = settings,
+                repository = repository,
+                overlayGranted = overlayGranted,
+                notificationGranted = notificationGranted,
+                batteryIgnored = batteryIgnored,
+                bluetoothGranted = bluetoothGranted,
+                onBluetoothClick = onBluetoothClick,
+                onRefreshPermissions = onRefreshPermissions,
+                onNavigateTo = onNavigateTo
+            )
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DetailHeader(
     section: FeatureDetailSection,
@@ -143,43 +136,15 @@ private fun DetailHeader(
         FeatureDetailSection.StatusBarHide -> stringResource(R.string.detail_title_status_bar)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            FilledTonalIconButton(
-                onClick = onBack,
-                modifier = Modifier.size(40.dp),
-                shape = CircleShape,
-                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(
-                        alpha = 1f
-                    ),
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                )
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(R.string.cd_back),
-                    modifier = Modifier.size(20.dp)
-                )
+    TopAppBar(
+        windowInsets = WindowInsets(0, 0, 0, 0),
+        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_back))
             }
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
         }
-        HorizontalDivider(
-            thickness = 0.5.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-        )
-    }
+    )
 }
 
 @Composable

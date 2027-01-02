@@ -18,6 +18,12 @@ import android.provider.Settings
 
 enum class OemDeviceType(val displayName: String, val brandKeywords: List<String>) {
     AUTO("Auto-Detect (Current Device)", emptyList()),
+    IFLY_A9("iFLY A9", emptyList()),
+    IFLY_A12("iFLY A12", emptyList()),
+    IFLY_A12L("iFLY A12L", emptyList()),
+    IFLY_A13("iFLY A13", emptyList()),
+    IFLY_A15("iFLY A15", emptyList()),
+    IFLY_GENERIC("iFLY（通用）", listOf("iflytek", "科大讯飞", "ifly")),
     SAMSUNG("Samsung Galaxy (One UI)", listOf("samsung", "sec")),
     XIAOMI_REDMI_POCO("Xiaomi / Redmi / Poco (MIUI & HyperOS)", listOf("xiaomi", "redmi", "poco", "blackshark")),
     VIVO_IQOO("Vivo / iQOO (Funtouch OS & OriginOS)", listOf("vivo", "iqoo", "bbk")),
@@ -28,7 +34,9 @@ enum class OemDeviceType(val displayName: String, val brandKeywords: List<String
     MOTOROLA("Motorola / Lenovo (My UX)", listOf("motorola", "lenovo", "moto")),
     TRANSSION("Tecno / Infinix / Itel (XOS & HiOS)", listOf("transsion", "infinix", "tecno", "itel")),
     NUBIA("Nubia / RedMagic (MyOS & RedMagic OS)", listOf("nubia", "redmagic", "zte")),
-    GENERIC("Generic Android", emptyList())
+    GENERIC("Generic Android", emptyList());
+
+    val isIfly: Boolean get() = name.startsWith("IFLY_")
 }
 
 object OemDeviceRules {
@@ -210,9 +218,31 @@ object OemDeviceRules {
     private fun buildNames(): Pair<String, String> =
         Build.BRAND.orEmpty().lowercase() to Build.MANUFACTURER.orEmpty().lowercase()
 
-    fun detectCurrentDevice(): OemDeviceType {
-        val (brand, manufacturer) = buildNames()
+    private val iflyModel = Regex("(?<![A-Z0-9])(?:IFLY(?:TEK)?[ _-]*)?A[ _-]?(12L|12|13|15|9)(?![A-Z0-9])")
 
+    internal fun detectIfly(brand: String, manufacturer: String, vararg identifiers: String): OemDeviceType? {
+        if (OemDeviceType.IFLY_GENERIC.brandKeywords.none {
+                brand.contains(it, ignoreCase = true) || manufacturer.contains(it, ignoreCase = true)
+            }) return null
+        // Prefer a printed model to a board name shared by several firmware variants.
+        for (id in identifiers) {
+            val model = iflyModel.find(id.uppercase())?.groupValues?.get(1) ?: continue
+            return OemDeviceType.valueOf("IFLY_A$model")
+        }
+        return if (identifiers.any { it.equals("ctg3", ignoreCase = true) }) {
+            OemDeviceType.IFLY_A12
+        } else OemDeviceType.IFLY_GENERIC
+    }
+
+    private val currentDevice by lazy {
+        val (brand, manufacturer) = buildNames()
+        detectIfly(brand, manufacturer, Build.MODEL.orEmpty(), Build.DEVICE.orEmpty(), Build.PRODUCT.orEmpty())
+            ?: detectOtherDevice(brand, manufacturer)
+    }
+
+    fun detectCurrentDevice(): OemDeviceType = currentDevice
+
+    private fun detectOtherDevice(brand: String, manufacturer: String): OemDeviceType {
         return when {
             brand.contains("samsung") || manufacturer.contains("samsung")
                 || brand.contains("sec") -> OemDeviceType.SAMSUNG
@@ -245,6 +275,7 @@ object OemDeviceRules {
     }
 
     fun isMiuiOrHyperOs(device: OemDeviceType = detectCurrentDevice()): Boolean {
+        if (device.isIfly) return false
         if (device == OemDeviceType.XIAOMI_REDMI_POCO) return true
         val (brand, manufacturer) = buildNames()
         if (brand.contains("xiaomi") || brand.contains("redmi") || brand.contains("poco") ||
@@ -292,6 +323,12 @@ object OemDeviceRules {
         device: OemDeviceType = detectCurrentDevice(),
         keywordsAllowed: Boolean = true
     ): Boolean {
+        if (device.isIfly) {
+            // Casting is not recording; the voice recorder has its own audio card.
+            if (packageName == "com.iflytek.aistudy.screencast" || packageName == "com.android.soundrecorder") return false
+            if (keywordsAllowed && packageName == "com.android.systemui" &&
+                ("录屏" in titleText || "屏幕录制" in titleText || "录制屏幕" in titleText)) return true
+        }
         if (packageName in XIAOMI_VOICE_RECORDER_PACKAGES && isMiuiOrHyperOs(device)) return false
 
         val packages = if (device == OemDeviceType.XIAOMI_REDMI_POCO) {
@@ -401,6 +438,7 @@ object OemDeviceRules {
 
     fun getAutostartIntents(context: Context, device: OemDeviceType = detectCurrentDevice()): List<Intent> {
         val intents = mutableListOf<Intent>()
+        if (device.isIfly) intents.add(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
 
         when (device) {
             OemDeviceType.XIAOMI_REDMI_POCO -> {

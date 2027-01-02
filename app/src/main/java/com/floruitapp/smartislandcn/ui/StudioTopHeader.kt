@@ -8,143 +8,79 @@
 package com.floruitapp.smartislandcn.ui
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.floruitapp.smartislandcn.R
-import com.floruitapp.smartislandcn.ui.components.StatusBadgePill
 import com.floruitapp.smartislandcn.ui.components.rememberCachedAppIcon
 
 private const val MAX_CONTENT_WIDTH_DP = 640
 
-internal fun contentSidePadding(screenWidthDp: Int): Dp {
-    val compact = screenWidthDp < 420
-    val horizontalPad = if (compact) 16.dp else 20.dp
-    return if (screenWidthDp > MAX_CONTENT_WIDTH_DP) {
-        ((screenWidthDp - MAX_CONTENT_WIDTH_DP) / 2).dp.coerceAtLeast(horizontalPad)
-    } else {
-        horizontalPad
-    }
-}
+internal fun contentSidePadding(screenWidthDp: Int): Dp =
+    ((screenWidthDp - MAX_CONTENT_WIDTH_DP) / 2).dp.coerceAtLeast(if (screenWidthDp < 600) 16.dp else 24.dp)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun StudioTopHeader(
     isIslandEnabled: Boolean,
     canEnable: Boolean,
     onHealthClick: () -> Unit
 ) {
-    val context = LocalContext.current
-    val appIcon = rememberCachedAppIcon(context.packageName)
-    val screenWidthDp = LocalConfiguration.current.screenWidthDp
-    val horizontalPad = contentSidePadding(screenWidthDp)
+    val appIcon = rememberCachedAppIcon(LocalContext.current.packageName)
+    val config = LocalConfiguration.current
+    val compact = config.screenWidthDp < 360 || config.fontScale > 1.3f
     val semantic = MaterialTheme.semanticColors
-
-    val (pillText, containerColor, contentColor, dotColor) = when {
-        !canEnable -> Quadruple(
-            stringResource(R.string.status_setup_needed),
-            semantic.warningContainer,
-            semantic.onWarningContainer,
-            semantic.warning
-        )
-        isIslandEnabled -> Quadruple(
-            stringResource(R.string.status_active),
-            semantic.successContainer,
-            semantic.onSuccessContainer,
-            semantic.success
-        )
-        else -> Quadruple(
-            stringResource(R.string.status_ready),
-            MaterialTheme.colorScheme.surfaceContainerHigh,
-            MaterialTheme.colorScheme.onSurfaceVariant,
-            MaterialTheme.colorScheme.outline
-        )
+    val (label, container, foreground) = when {
+        !canEnable -> Triple(R.string.status_setup_needed, semantic.warningContainer, semantic.onWarningContainer)
+        isIslandEnabled -> Triple(R.string.status_active, semantic.successContainer, semantic.onSuccessContainer)
+        else -> Triple(R.string.status_ready, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
     }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = horizontalPad, vertical = 14.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(13.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
-                contentAlignment = Alignment.Center
-            ) {
-                if (appIcon != null) {
-                    Image(
-                        bitmap = appIcon,
-                        contentDescription = stringResource(R.string.cd_app_logo),
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                    )
-                } else {
+    TopAppBar(
+        windowInsets = WindowInsets(0, 0, 0, 0),
+        navigationIcon = {
+            if (!compact && appIcon != null) {
+                Image(appIcon, contentDescription = null, modifier = Modifier.size(40.dp).clip(MaterialTheme.shapes.small))
+            }
+        },
+        title = {
+            Column {
+                Text(stringResource(R.string.app_name), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (config.fontScale <= 1.3f) {
                     Text(
-                        text = stringResource(R.string.app_short_monogram),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        stringResource(R.string.app_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = stringResource(R.string.app_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+        },
+        actions = {
+            FilledTonalButton(
+                onClick = onHealthClick,
+                modifier = Modifier.widthIn(max = (config.screenWidthDp * 0.45f).dp),
+                colors = ButtonDefaults.filledTonalButtonColors(containerColor = container, contentColor = foreground)
+            ) {
+                Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-
-        StatusBadgePill(
-            text = pillText,
-            containerColor = containerColor,
-            contentColor = contentColor,
-            dotColor = dotColor,
-            modifier = Modifier
-                .clip(CircleShape)
-                .clickable(onClick = onHealthClick)
-        )
-    }
+    )
 }
-
-private data class Quadruple<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
